@@ -111,7 +111,7 @@
 // HERD's order IS the order on the site. The index grid is three across on a
 // desktop, so every three entries make a row: Rest, Chip and Jump on the first,
 // JsonHippo, YamlHippo and MarkHippo on the second, Mind, Roll and Maze on the
-// third, Duel on a fourth of its own, then the divider, then Scan and Keep.
+// third, Duel and Putt on a fourth, then the divider, then Scan and Keep.
 
 export const OWNER = "jfigge";
 export const HERD_COLOR = "#2BC4B0";
@@ -920,6 +920,83 @@ export const HERD = [
         icon: "offline",
         title: "No account, no ads",
         body: "No sign-in, no advertising and no tracking. Give three initials and your best one-player score goes on a board shared by everyone, kept against a random id made on your device and never shown. In a multi-player game the planes talk to each other directly where the network allows. The desktop app looks for updates only once you turn that on.",
+      },
+    ],
+  },
+
+  {
+    slug: "putthippo",
+    name: "Putt Hippo",
+    // Hue 72, found the way Duel's was: the midpoint of the widest arc still
+    // free, the 44 degrees between Yaml at 50 and Scan at 94. An olive, the
+    // colour of a well-kept fairway in the shade. Readable as accent text on
+    // #1c1c1c (4.73:1) with the white hippo still clear on top of it
+    // (3.61:1), Duel Hippo's numbers to within a hundredth. jfigge/putthippo's
+    // src/icons/putthippo.svg is the drawing of record; this and the same
+    // value in scripts/make-marks.mjs copy it.
+    color: "#769108",
+    tagline: "A new mini-golf course every day",
+
+    // Duel Hippo's arrangement: the game runs here, at
+    // hippoherd.com/putthippo/ (`app`, the web build copied in by `make site`
+    // in jfigge/putthippo, which leaves about/ alone), and this generated
+    // page sits inside it at /putthippo/about/ (`page`). Desktop installers
+    // come from its own GitHub Releases through versions.json.
+    //
+    // The repository also builds an iPhone app, not released for now: no
+    // iOS in `platforms`, no store, and no mention of it here until it is.
+    app: "/putthippo/",
+    page: "/putthippo/about/",
+    launch: "Play",
+
+    domain: null,
+    docs: null,
+    stack: "three.js · Electron",
+    license: "GPL-3.0",
+    platforms: ["macOS", "Windows", "Linux", "Web"],
+    status: "development",
+    stores: [],
+
+    lead: "Nine holes of 3D mini golf, new every day and the same for everyone. Putt round, share your card, and the link in it lets your friends play the course against your ball. Or get up to eight of them in a room and putt at once.",
+
+    blurb:
+      "Putt Hippo is mini golf with one gesture: press on the ball, pull back, let go. <strong>Today's course</strong> is nine holes laid out from the date — windmills and pirate ships, rope bridges and a blimp, getting longer and turnier towards the ninth — and your first round of the day is the one that counts. At the end you get a <strong>card</strong>, a square for every hole, with a link that carries your whole round: whoever opens it plays the same course with your ball rolling beside theirs. <strong>Multi-player</strong> puts up to eight friends on one course, all putting at once, and <strong>Free play</strong> deals a course nobody has seen. Play it right here in the browser, or install it on a Mac, a PC or Linux.",
+
+    callout: {
+      title: "Your ball, in their game",
+      body: "The link on your card holds every putt you made — its angle, its power, the moment you struck it and where it stopped — after the <code>#</code>, the part of an address browsers never send to a server. Your friend's game rolls each putt out again on the same course, on the same clock, so your ghost bounces off the same spinner blade you did. Nobody signs in and nothing is uploaded: the challenge is the link.",
+    },
+
+    features: [
+      {
+        icon: "clock",
+        title: "A new course every day",
+        body: "Nine holes laid out from the date, in your own calendar, so it changes at your midnight and everyone in town plays the same one. The first round counts for your streak and the daily board; play it again as often as you like.",
+      },
+      {
+        icon: "move",
+        title: "One gesture to putt",
+        body: "Put a finger on the ball, pull back like a catapult, let go: the further you pull, the harder the putt. Pull back to the ball to change your mind. Drag anywhere else to look around, or see the whole hole from above.",
+      },
+      {
+        icon: "shuffle",
+        title: "Things in the way",
+        body: "Windmills, houses and red barns whose doors lead on — or send you back down a drain pipe. A pirate ship that fires you out of a cannon. Rope bridges with nothing to stop you rolling off, a blimp that ferries you across the pond if you catch it at the dock, and ramps, spinners, gates, sand and water besides.",
+      },
+      {
+        icon: "network",
+        title: "Up to eight, at once",
+        body: "Make a room and give your friends the four-letter code. Everyone putts at the same time on their own ball, with the others rolling round the same hole and their names above them, and the standings between holes.",
+      },
+      {
+        icon: "grid",
+        title: "A card to share",
+        body: "One square a hole — a star for a hole in one, green under par, white for par — and your total, ready to paste into any chat. The link under it is the challenge.",
+      },
+      {
+        icon: "offline",
+        title: "No account, no ads",
+        body: "No sign-in, no advertising and no tracking. Give three initials and your first round of the day goes on a board shared by everyone, kept against a random id made on your device and never shown.",
       },
     ],
   },

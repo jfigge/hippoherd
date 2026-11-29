@@ -66,6 +66,12 @@
       desktop: true,
       mobile: "You can play Duel Hippo right here in your browser — tap Play at the top.",
     },
+    // Duel Hippo's arrangement: desktop installers, and played in the browser.
+    putthippo: {
+      name: "Putt Hippo",
+      desktop: true,
+      mobile: "You can play Putt Hippo right here in your browser — tap Play at the top.",
+    },
   };
 
   var DL_ICON =

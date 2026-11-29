@@ -509,6 +509,15 @@
       "prerelease": false,
       "assets": []
     },
+    "putthippo": {
+      "repo": "jfigge/putthippo",
+      "latest": null,
+      "tag": null,
+      "url": "https://github.com/jfigge/putthippo/releases",
+      "publishedAt": null,
+      "prerelease": false,
+      "assets": []
+    },
     "scanhippo": {
       "repo": "jfigge/scanhippo",
       "latest": null,

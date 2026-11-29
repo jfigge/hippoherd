@@ -54,6 +54,7 @@ const HERD = [
   "mindhippo",
   "rollhippo",
   "duelhippo",
+  "putthippo",
   "scanhippo",
   "jsonhippo",
   "yamlhippo",

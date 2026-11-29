@@ -145,6 +145,20 @@ const HIPPOS = {
     motif: (c) =>
       `<g fill="${c}" transform="rotate(-22 256 336)"><path d="M262 343 C288 348 326 354 342 343 C352 336 349 323 337 320 C318 315 288 324 262 329 Z"/><path d="M262 343 C288 348 326 354 342 343 C352 336 349 323 337 320 C318 315 288 324 262 329 Z" transform="rotate(180 256 336)"/><circle cx="256" cy="336" r="19"/></g>`,
   },
+  putthippo: {
+    name: "Putt Hippo",
+    // Hue 72 — the midpoint of the 44-degree arc between Yaml at 50 and Scan
+    // at 94, the widest left. See the same value, and the same note, in
+    // content/hippos.mjs.
+    color: "#769108",
+    eye: "#769108",
+    // A flag in the cup, and a ball beside it. Copied character for character
+    // from jfigge/putthippo's src/icons/putthippo.svg, the drawing of record
+    // that the game's desktop, iPhone and web icons are rasterised from. If
+    // that file changes, this copies it.
+    motif: (c) =>
+      `<g fill="${c}"><rect x="268" y="288" width="11" height="88" rx="5.5"/><path d="M279 290 L330 309 L279 328 Z"/><circle cx="222" cy="362" r="15"/><ellipse cx="273" cy="377" rx="26" ry="7"/></g>`,
+  },
   rollhippo: {
     name: "Roll Hippo",
     color: "#D7263D",
