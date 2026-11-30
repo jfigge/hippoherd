@@ -64,3 +64,21 @@ describe("ViewHippo downloads on the site", () => {
     assert.ok(!page.includes("comes inside <strong>ViewHippo</strong>"), "ViewHippo's page says it comes inside itself");
   });
 });
+
+describe("the Experimental section", () => {
+  test("Mind, Maze, Scan and Keep Hippo are experimental, and come last in HERD", () => {
+    const flagged = HERD.filter((x) => x.experimental).map((x) => x.slug);
+    assert.deepEqual(flagged, ["mindhippo", "mazehippo", "scanhippo", "keephippo"]);
+    const first = HERD.findIndex((x) => x.experimental);
+    assert.ok(HERD.slice(first).every((x) => x.experimental), "an unflagged hippo follows a flagged one");
+  });
+
+  test("the index lists them under the divider", () => {
+    const index = readFileSync(new URL("../website/index.html", import.meta.url), "utf8");
+    const divider = index.indexOf('class="herd-divider"');
+    assert.ok(divider > 0, "no divider on the index");
+    for (const slug of ["mindhippo", "mazehippo"]) {
+      assert.ok(index.indexOf(`/${slug}/`, divider) > divider, `${slug}: not below the divider`);
+    }
+  });
+});
