@@ -91,7 +91,7 @@
 //                       everywhere else. Defaults to `name`.
 //
 //   desktopApp: {…}     The hippo's desktop build is a SHARED app, not its
-//                       own: ViewHippo, which hosts JsonHippo and YamlHippo
+//                       own: ViewHippo, which hosts JsonHippo, YamlHippo and MarkHippo
 //                       (features/viewhippo-app-build-brief.md). Its downloads
 //                       are that app's — read from the app's repository's
 //                       Releases (`repo`), not the hippo's — and its page says
@@ -586,33 +586,28 @@ export const HERD = [
     // /markhippo/about/. Its user guide ships inside the app, at
     // /markhippo/docs/ — on this site, so the sitemap lists it.
     //
-    // The desktop app (the same page in Electron, with files saved in place
-    // and the user's own plugins) is built — jfigge/markhippo's electron/, and
-    // its Release workflow, JsonHippo's — but has no release yet, so the
-    // platforms are still the web alone and there are no downloads; the
-    // callout says it is coming. When its first Release is out: add the
-    // desktop platforms ("macOS", "Windows", "Linux" before "Web", as
-    // JsonHippo's), flip `desktop` for it in website/herd.js, move status on,
-    // and drop the callout.
+    // The desktop build is ViewHippo's (`desktopApp`), as JsonHippo's and
+    // YamlHippo's are: ViewHippo serves a MarkHippo plugin every kind of file
+    // MarkHippo's own shell does, finds plugins the same way, and gives the
+    // page the same plugins / folder / reload bridge — test/desktop.test.mjs
+    // holds it to that. MarkHippo's standalone app (jfigge/markhippo's
+    // electron/) has no release, and the site does not offer it.
     app: "/markhippo/",
+    desktopApp: VIEWHIPPO,
     page: "/markhippo/about/",
     domain: null,
     docs: "https://hippoherd.com/markhippo/docs/",
     stack: "Electron · Vanilla JS",
     license: "GPL-3.0",
-    platforms: ["Web"],
+    platforms: ["macOS", "Windows", "Linux", "Web"],
     status: "development",
     stores: [],
 
-    lead: "Write markdown on the left, read it rendered on the right. MarkHippo reads it with its own CommonMark parser — every one of the spec's 652 examples, byte for byte — built to drive highlighting, autocomplete and navigation from the same tree. In your browser; nothing is uploaded.",
+    lead: "Write markdown on the left, read it rendered on the right. MarkHippo reads it with its own CommonMark parser — every one of the spec's 652 examples, byte for byte — built to drive highlighting, autocomplete and navigation from the same tree. In your browser or on your desktop; nothing is uploaded.",
 
     blurb:
       "Open a <code>.md</code> file on a Mac and you get plain text. MarkHippo renders it: a split pane with the markdown on the left and the document on the right, updated a moment after you stop typing. Underneath is a parser written for it rather than borrowed — the whole of CommonMark 0.31.2, with every block and inline element knowing exactly which characters of the source it came from, and only the blocks around an edit reparsed as you type. That one tree renders the preview, colours the editor and drives autocomplete that teaches the syntax as you type — <code>/</code> for headings, lists and code blocks, the languages on a code fence — and lays out the outline, the minimap and synced scrolling. The core knows no markdown at all — it hosts plugins, and CommonMark is the first of them. Paste a screenshot and it goes into the document; print it, save it as a PDF, or export it as an HTML page, RTF for Pages and Word, or plain text.",
 
-    callout: {
-      title: "A desktop app is on its way",
-      body: "The same page in its own window, for macOS, Windows and Linux: files opened and saved in place, pasted pictures kept in a folder beside the document, and your own plugins loaded from a folder. Its installers appear here with its first release; until then, MarkHippo runs right here in your browser.",
-    },
 
     features: [
       {

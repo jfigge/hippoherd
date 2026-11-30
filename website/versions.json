@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T15:44:46.808Z",
+  "generatedAt": "2026-11-30T15:53:09.843Z",
   "hippos": {
     "resthippo": {
       "repo": "jfigge/resthippo",
@@ -664,10 +664,10 @@
       "assets": []
     },
     "markhippo": {
-      "repo": "jfigge/markhippo",
+      "repo": "jfigge/hippoherd",
       "latest": null,
       "tag": null,
-      "url": "https://github.com/jfigge/markhippo/releases",
+      "url": "https://github.com/jfigge/hippoherd/releases",
       "publishedAt": null,
       "prerelease": false,
       "assets": []

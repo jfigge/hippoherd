@@ -51,6 +51,9 @@ const EXTERNAL = new Set(["http:", "https:", "mailto:"]);
 
 // Under /@plugins/: what a plugin is made of — its modules, and the styles,
 // data, fonts and pictures they load — and nothing else from that folder.
+// The same set as MarkHippo's own desktop app serves its plugins
+// (jfigge/markhippo electron/policy.js), so a plugin written for that app
+// runs here unchanged.
 const PLUGINS_PREFIX = "/@plugins/";
 const PLUGIN_FILES = new Set([
   ".js",
@@ -65,6 +68,9 @@ const PLUGIN_FILES = new Set([
   ".jpeg",
   ".gif",
   ".webp",
+  ".avif",
+  ".bmp",
+  ".ico",
 ]);
 
 // hippoherd.com's page ABOUT a viewer lives inside its directory

@@ -180,6 +180,16 @@ describe("resolveAppFile", () => {
     assert.equal(resolve("viewhippo://jsonhippo/@plugins/"), null);
   });
 
+  // MarkHippo's own desktop app serves exactly these to its plugins
+  // (PLUGIN_FILES in jfigge/markhippo's electron/policy.js). Its plugins run
+  // under ViewHippo only if every one of them is served here too.
+  test("a MarkHippo plugin can load every kind of file MarkHippo's own app serves it", () => {
+    const resolve = (url) => resolveAppFile(url, web, [...BOTH, "markhippo"], plugins);
+    for (const ext of [".js", ".mjs", ".css", ".json", ".woff", ".woff2", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".svg", ".ico"]) {
+      assert.equal(resolve(`viewhippo://markhippo/@plugins/kit/file${ext}`), path.join(plugins, "markhippo", "kit", `file${ext}`), ext);
+    }
+  });
+
   test("a plugin URL reaches neither another viewer's plugins nor anything outside", () => {
     const resolve = (url) => resolveAppFile(url, web, BOTH, plugins);
     for (const url of [

@@ -57,9 +57,8 @@
     // herd's shared desktop app, whose installers their pages offer.
     jsonhippo: { name: "JsonHippo", desktop: true },
     yamlhippo: { name: "YamlHippo", desktop: true },
-    // Runs in the browser here; the desktop app is a later milestone, and
-    // this flips to true when it ships installers.
-    markhippo: { name: "MarkHippo", desktop: false },
+    // Likewise: in the browser here, and on the desktop inside ViewHippo.
+    markhippo: { name: "MarkHippo", desktop: true },
     // A game with desktop installers, also played in the browser here.
     // `mobile` is what its page says to a phone or tablet, which has no
     // installer to be offered but can play it in the browser.
