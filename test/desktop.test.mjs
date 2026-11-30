@@ -32,6 +32,8 @@ import path from "node:path";
 import router from "../electron/router.js";
 import policy from "../electron/policy.js";
 import debug from "../electron/debug.js";
+import documents from "../electron/documents.js";
+import { chmodSync } from "node:fs";
 
 const { viewerForFile, conversionTargets, convertibleViewers, conversionRoute, openFilters, renameFor, fileAssociations } = router;
 const { viewerUrl, classifyNavigation, resolveAppFile, findPlugins } = policy;
@@ -263,13 +265,14 @@ describe("packaging", () => {
     assert.deepEqual(build.linux.target, [{ target: "AppImage", arch: ["x64", "arm64"] }]);
   });
 
-  test("the Mac App Store build is sandboxed, and asks for files and nothing else", () => {
+  test("the Mac App Store build is sandboxed, and asks for files (and bookmarks to them) and nothing else", () => {
     assert.equal(build.mas.hardenedRuntime, false);
     const plist = readFileSync(new URL(`../electron/${build.mas.entitlements}`, import.meta.url), "utf8");
     const keys = [...plist.matchAll(/<key>([^<]+)<\/key>/g)].map((m) => m[1]).sort();
     assert.deepEqual(keys, [
       "com.apple.security.app-sandbox",
       "com.apple.security.cs.allow-jit",
+      "com.apple.security.files.bookmarks.app-scope",
       "com.apple.security.files.user-selected.read-write",
     ]);
   });
@@ -303,5 +306,78 @@ describe("make debug", () => {
 
   test("the shell's own files all parse", () => {
     assert.deepEqual(syntaxErrors(new URL("../electron/", import.meta.url).pathname), []);
+  });
+});
+
+describe("documents: read-only files, layouts and bookmarks", () => {
+  const { isReadOnly, VIEW_MODES, isViewMode, layoutMenuItems, rememberBookmark, parseBookmarks } = documents;
+
+  test("a file without write permission is read-only; a writable or missing one is not", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "viewhippo-ro-"));
+    try {
+      const open = path.join(dir, "open.md");
+      const locked = path.join(dir, "locked.md");
+      writeFileSync(open, "# open\n");
+      writeFileSync(locked, "# locked\n");
+      chmodSync(locked, 0o444);
+      assert.equal(await isReadOnly(open), false);
+      assert.equal(await isReadOnly(path.join(dir, "gone.md")), false);
+      // root can write anything: only meaningful as an ordinary user.
+      if (process.getuid?.() !== 0) assert.equal(await isReadOnly(locked), true);
+      chmodSync(locked, 0o644);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the layouts are MarkHippo's ids, on Cmd/Ctrl+1, 2 and 3", () => {
+    assert.deepEqual(
+      VIEW_MODES.map((m) => [m.id, m.accelerator]),
+      [
+        ["edit", "CmdOrCtrl+1"],
+        ["text", "CmdOrCtrl+2"],
+        ["view", "CmdOrCtrl+3"],
+      ],
+    );
+    assert.ok(isViewMode("view"));
+    assert.ok(!isViewMode("preview"));
+  });
+
+  test("the View menu offers layouts only for a viewer that has them, the current one checked", () => {
+    assert.deepEqual(layoutMenuItems({ supported: false, current: "edit" }, () => {}), []);
+    const picked = [];
+    const items = layoutMenuItems({ supported: true, current: "text" }, (id) => picked.push(id));
+    assert.equal(items.length, 4);
+    assert.equal(items[3].type, "separator");
+    assert.deepEqual(
+      items.slice(0, 3).map((i) => [i.label, i.type, i.checked]),
+      [
+        ["Editor and Preview", "radio", false],
+        ["Text Only", "radio", true],
+        ["Preview Only", "radio", false],
+      ],
+    );
+    items[2].click();
+    assert.deepEqual(picked, ["view"]);
+  });
+
+  test("bookmarks: newest last, a file kept once, the oldest dropped past the limit", () => {
+    let marks = {};
+    marks = rememberBookmark(marks, "/a.md", "A", 2);
+    marks = rememberBookmark(marks, "/b.md", "B", 2);
+    marks = rememberBookmark(marks, "/a.md", "A2", 2);
+    assert.deepEqual(Object.entries(marks), [
+      ["/b.md", "B"],
+      ["/a.md", "A2"],
+    ]);
+    marks = rememberBookmark(marks, "/c.md", "C", 2);
+    assert.deepEqual(Object.keys(marks), ["/a.md", "/c.md"]);
+    assert.equal(rememberBookmark(marks, "/d.md", undefined, 2), marks, "no bookmark (not a store build): nothing changes");
+  });
+
+  test("bookmarks read back from disk keep only well-formed entries", () => {
+    assert.deepEqual(parseBookmarks('{"/a.md":"A","/b.md":3,"/c.md":""}'), { "/a.md": "A" });
+    assert.deepEqual(parseBookmarks("not json"), {});
+    assert.deepEqual(parseBookmarks("[1,2]"), {});
   });
 });

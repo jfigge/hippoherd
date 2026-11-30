@@ -72,6 +72,18 @@ MAS_SIGN_ENV :=
 endif
 MAS_CSC_NAME ?= Jason Figge (2C564TQ2FY)
 
+# A re-upload of the same version needs a new, higher build number
+# (CFBundleVersion, at most THREE parts): make dist-mas MAS_BUILD_VERSION=1.0.1.
+# It moves the build number only; package.json's version stays what the App
+# Store Connect version record was made for. STORE-PUBLISHING.md has the why.
+MAS_BUILD_VERSION ?=
+MAS_BUILD_VERSION_ARG := $(if $(MAS_BUILD_VERSION),-c.mac.bundleVersion=$(MAS_BUILD_VERSION),)
+
+# The App Store Connect API key mas-upload signs in with — the herd's, Chip
+# Hippo's. altool finds AuthKey_<id>.p8 in ~/.appstoreconnect/private_keys.
+ASC_KEY_ID    ?= X3M2YK7357
+ASC_ISSUER_ID ?= 245bb0e6-5b7e-47e4-946b-60e8ee1bc19c
+
 # The provisioning profiles are per-developer FILES, never committed: drop them
 # here (git-ignored). Without one, its target skips rather than fails.
 MAS_PROFILE     := $(ELECTRON_DIR)/packaging/embedded.provisionprofile
@@ -94,7 +106,7 @@ VIEWERS  ?= jsonhippo yamlhippo markhippo
 .DEFAULT_GOAL := help
 
 .PHONY: help site test desktop debug desktop-setup desktop-pack dist-mac dist-linux dist-win \
-        dist-mas mas-dev icons sync-mac clean
+        dist-mas mas-dev mas-upload icons sync-mac clean
 
 help:
 	@echo ""
@@ -121,6 +133,7 @@ help:
 	@echo "                  electron/packaging/embedded.provisionprofile)"
 	@echo "    mas-dev       Sandboxed MAS development build to run locally (skips"
 	@echo "                  without electron/packaging/development.provisionprofile)"
+	@echo "    mas-upload    Upload the newest dist-mas .pkg to App Store Connect"
 	@echo "    icons         Re-render the app icons from website/marks/viewhippo.svg"
 	@echo "    sync-mac      Push the macOS signing credentials from RELEASE_ENV to"
 	@echo "                  this repo's GitHub Actions secrets (needs gh)"
@@ -233,9 +246,20 @@ dist-mas:
 		exit 0; \
 	fi; \
 	$(MAKE) desktop-setup && \
-	( cd "$(DESKTOP_DIR)" && $(MAS_SIGN_ENV) CSC_NAME="$(MAS_CSC_NAME)" npx electron-builder --mac mas --universal --publish never \
+	( cd "$(DESKTOP_DIR)" && $(MAS_SIGN_ENV) CSC_NAME="$(MAS_CSC_NAME)" npx electron-builder --mac mas --universal --publish never $(MAS_BUILD_VERSION_ARG) \
 		-c.mac.notarize=false -c.mas.entitlements="$(MAS_ENTITLEMENTS)" -c.mas.entitlementsInherit="$(MAS_ENTITLEMENTS_INHERIT)" ) && \
-	echo "  → $(DESKTOP_DIR)/dist/  (upload the .pkg via Transporter)"
+	echo "  → $(DESKTOP_DIR)/dist/  (make mas-upload, or Transporter)"
+
+# Hand the newest .pkg dist-mas made to App Store Connect. The path is found on
+# disk, never typed: the file is named after the version, and a typed name
+# goes stale the moment it moves. Uploading only makes the build appear there;
+# attaching it to the version and submitting are done in App Store Connect.
+mas-upload:
+	@PKG=$$(ls -t "$(DESKTOP_DIR)"/dist/mas-universal/*.pkg "$(DESKTOP_DIR)"/dist/*.pkg 2>/dev/null | head -1); \
+	if [ -z "$$PKG" ]; then echo "No .pkg under $(DESKTOP_DIR)/dist — run 'make dist-mas' first."; exit 1; fi; \
+	echo "Uploading $$(basename "$$PKG") to App Store Connect..."; \
+	xcrun altool --upload-app -t macos -f "$$PKG" --apiKey $(ASC_KEY_ID) --apiIssuer $(ASC_ISSUER_ID) && \
+	echo "  → uploaded; wait for it to finish processing, then attach it to the version in App Store Connect"
 
 # A sandboxed build that runs on this Mac (registered in the development
 # profile): the way to check Open, Save and Finder's "Open With" under the App

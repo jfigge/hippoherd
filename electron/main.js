@@ -74,6 +74,7 @@ const {
   openFilters,
   renameFor,
 } = require("./router");
+const { isReadOnly, isViewMode, layoutMenuItems, rememberBookmark, parseBookmarks } = require("./documents");
 
 // `make desktop` runs this file straight from electron/ against the repo's
 // website/, so a viewer's `make site` shows up on reload without a package
@@ -88,6 +89,12 @@ const WEB_DIR =
 const debug = !app.isPackaged && process.env.VIEWHIPPO_DEBUG === "1" ? require("./debug") : null;
 
 const HOME_PAGE = "https://hippoherd.com/";
+// Where a user (or App Review: guideline 1.5) reaches the developer — the
+// address Chip Hippo's Help menu and About carry too.
+const SUPPORT_EMAIL = "hippoherd@gmail.com";
+// The Mac App Store build: sandboxed, so a file is reached through what the
+// user chose, and kept within reach by security-scoped bookmarks.
+const MAS = process.mas === true;
 const SOURCE = "https://github.com/jfigge/hippoherd";
 
 // A neutral first-paint colour per theme, so a document does not flash white
@@ -150,6 +157,12 @@ const available = VIEWERS.filter((v) => fs.existsSync(path.join(WEB_DIR, v.id, "
  *   ready          resolves to the viewer's `formats` once window.hippoViewer
  *                  exists, or to null for a viewer that never publishes one
  *   about          the viewer offers hippoViewer.showAbout() (Help → About)
+ *   readOnly       its file cannot be written: the viewer is told (MarkHippo
+ *                  opens it in View), its tab shows a lock, and Save is Save As
+ *   viewModes      the viewer has layouts (hippoViewer.setViewMode: MarkHippo's
+ *                  Edit, Text and View), offered in the View menu
+ *   viewMode       the layout it shows, as it last said (host:view-mode)
+ *   stopAccess     Mac App Store: ends this document's security-scoped access
  */
 let frame = null;
 let nextDocId = 1;
@@ -185,6 +198,53 @@ function saveSettings() {
   } catch (err) {
     console.error("[main] could not save settings:", err);
   }
+}
+
+// ── Security-scoped bookmarks (Mac App Store only) ───────────────────────────
+// documents.js keeps the map; this keeps it on disk, beside settings.json.
+// Elsewhere there is no sandbox, and none of this runs.
+
+const bookmarksFile = () => path.join(app.getPath("userData"), "bookmarks.json");
+let bookmarks = {};
+
+function loadBookmarks() {
+  if (!MAS) return;
+  try {
+    bookmarks = parseBookmarks(fs.readFileSync(bookmarksFile(), "utf8"));
+  } catch {
+    bookmarks = {};
+  }
+}
+
+// Each file the user chose, with the bookmark the dialog made for it.
+function keepBookmarks(filePaths, marks) {
+  if (!MAS || !Array.isArray(marks)) return;
+  filePaths.forEach((p, i) => {
+    bookmarks = rememberBookmark(bookmarks, path.resolve(p), marks[i]);
+  });
+  try {
+    fs.mkdirSync(path.dirname(bookmarksFile()), { recursive: true });
+    fs.writeFileSync(bookmarksFile(), JSON.stringify(bookmarks));
+  } catch (err) {
+    console.error("[main] could not save bookmarks:", err);
+  }
+}
+
+// Reach `file` through its bookmark, if it has one: a function that ends the
+// access (call it when the document closes), or null.
+function startAccess(file) {
+  if (!MAS || !bookmarks[file]) return null;
+  try {
+    return app.startAccessingSecurityScopedResource(bookmarks[file]);
+  } catch (err) {
+    console.error(`[main] bookmark for ${file} no longer works:`, err);
+    return null;
+  }
+}
+
+function stopAccess(doc) {
+  if (typeof doc.stopAccess === "function") doc.stopAccess();
+  doc.stopAccess = null;
 }
 
 // ── The session: offline, and asking for nothing ─────────────────────────────
@@ -303,7 +363,8 @@ function updateTitle() {
   const win = parentWindow();
   if (!win) return;
   const doc = frame.active;
-  win.setTitle(!doc ? "ViewHippo" : settings.fullPath && doc.filePath ? doc.filePath : displayName(doc));
+  const title = !doc ? "ViewHippo" : settings.fullPath && doc.filePath ? doc.filePath : displayName(doc);
+  win.setTitle(doc && doc.readOnly ? `${title} (Read-only)` : title);
   if (process.platform === "darwin") {
     win.setRepresentedFilename((doc && doc.filePath) || "");
     win.setDocumentEdited(Boolean(doc && doc.dirty));
@@ -343,8 +404,9 @@ function sendTabs() {
     tabs: frame.docs.map((d) => ({
       id: d.id,
       name: displayName(d),
-      tooltip: d.filePath || `${displayName(d)} — not saved yet`,
+      tooltip: d.filePath ? (d.readOnly ? `${d.filePath} — read-only` : d.filePath) : `${displayName(d)} — not saved yet`,
       dirty: d.dirty,
+      readOnly: d.readOnly,
       viewer: byId(d.viewer).name,
       color: byId(d.viewer).color,
       icon: `marks/${d.viewer}.svg`,
@@ -495,9 +557,18 @@ function trackReady(doc) {
   doc.ready.then(async (formats) => {
     if (!formats) return;
     callViewer(doc, "setTheme", settings.theme).catch(() => {});
-    doc.about = await contents
-      .executeJavaScript('typeof (window.hippoViewer || {}).showAbout === "function"')
-      .catch(() => false);
+    const offers = await contents
+      .executeJavaScript(
+        `(() => { const v = window.hippoViewer || {};
+          return { about: typeof v.showAbout === "function", layouts: typeof v.setViewMode === "function" && typeof v.getViewMode === "function" }; })()`,
+      )
+      .catch(() => ({}));
+    doc.about = Boolean(offers.about);
+    doc.viewModes = Boolean(offers.layouts);
+    if (doc.viewModes) {
+      const mode = await callViewer(doc, "getViewMode").catch(() => ({}));
+      doc.viewMode = isViewMode(mode.value) ? mode.value : null;
+    }
     if (doc === front()) refreshMenu();
     const start = await callViewer(doc, "getText").catch(() => ({}));
     if (!doc.delivered && typeof start.value === "string") doc.savedText = start.value;
@@ -532,6 +603,10 @@ function createDoc(viewerId, { suggestedName } = {}) {
     ready: null,
     warned: false,
     about: false,
+    readOnly: false,
+    viewModes: false,
+    viewMode: null,
+    stopAccess: null,
   };
   trackReady(doc);
 
@@ -563,6 +638,7 @@ function createDoc(viewerId, { suggestedName } = {}) {
 
 function destroyView(doc) {
   clearTimeout(doc.dirtyTimer);
+  stopAccess(doc);
   if (!doc.view.webContents.isDestroyed()) doc.view.webContents.close();
 }
 
@@ -653,17 +729,19 @@ async function reloadViewer(doc) {
   const keep = typeof held.value === "string" && (doc.delivered || held.value !== doc.savedText);
   const ready = trackReady(doc);
   doc.view.webContents.reloadIgnoringCache();
-  if (keep && (await ready)) await deliver(doc, held.value, displayName(doc), { saved: false });
+  if (keep && (await ready)) await deliver(doc, held.value, displayName(doc), { saved: false, readOnly: doc.readOnly });
 }
 
 /** Hand `text` to the viewer showing `doc` as its document. */
-async function deliver(doc, text, name, { saved }) {
+async function deliver(doc, text, name, { saved, readOnly = false }) {
   doc.delivered = true;
   if (!(await doc.ready)) {
     explainMissingApi(doc);
     return false;
   }
-  const loaded = await callViewer(doc, "load", text, { name });
+  // A viewer that knows nothing of readOnly ignores it: its file is still
+  // saved only through Save As (save()).
+  const loaded = await callViewer(doc, "load", text, { name, readOnly });
   if (loaded.missing) {
     explainMissingApi(doc);
     return false;
@@ -718,13 +796,16 @@ async function openPath(filePath) {
     return;
   }
 
+  const access = startAccess(resolved);
   let text;
   try {
     text = await fs.promises.readFile(resolved, "utf8");
   } catch (err) {
+    if (access) access();
     showError(`Couldn't read “${name}”.`, err.message);
     return;
   }
+  const readOnly = await isReadOnly(resolved);
 
   let doc = await reusableDoc(viewer.id);
   if (!doc) {
@@ -733,19 +814,22 @@ async function openPath(filePath) {
     place(doc);
   }
   doc.filePath = resolved;
+  doc.readOnly = readOnly;
+  doc.stopAccess = access;
   updateTitle();
   sendTabs();
   showWindow();
   app.addRecentDocument(resolved);
-  await deliver(doc, text, name, { saved: true });
+  await deliver(doc, text, name, { saved: true, readOnly });
   refreshMenu();
 }
 
 async function openDialog() {
   const parent = parentWindow();
-  const options = { properties: ["openFile", "multiSelections"], filters: openFilters(available) };
-  const { canceled, filePaths } = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
+  const options = { properties: ["openFile", "multiSelections"], filters: openFilters(available), securityScopedBookmarks: MAS };
+  const { canceled, filePaths, bookmarks: marks } = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
   if (canceled) return;
+  keepBookmarks(filePaths, marks);
   for (const filePath of filePaths) await openPath(filePath);
 }
 
@@ -765,14 +849,20 @@ async function save(doc, { as = false } = {}) {
     return false;
   }
 
+  // A read-only file is never written over: Save asks where, as Save As does.
   let target = doc.filePath;
-  if (as || !target) {
-    const { canceled, filePath } = await dialog.showSaveDialog(parentWindow(), {
+  let chosen = false;
+  if (as || !target || doc.readOnly) {
+    const { canceled, filePath, bookmark } = await dialog.showSaveDialog(parentWindow(), {
+      ...(doc.readOnly && { message: `“${displayName(doc)}” is read-only. Save a copy you can change.` }),
       defaultPath: doc.filePath || doc.suggestedName,
       filters: [{ name: `${viewer.formatName} Documents`, extensions: [...viewer.extensions] }],
+      securityScopedBookmarks: MAS,
     });
     if (canceled || !filePath) return false;
-    target = filePath;
+    target = path.resolve(filePath);
+    chosen = true;
+    keepBookmarks([target], [bookmark]);
   }
 
   try {
@@ -781,8 +871,18 @@ async function save(doc, { as = false } = {}) {
     showError(`Couldn't save “${path.basename(target)}”.`, err.message);
     return false;
   }
+  if (chosen && target !== doc.filePath) {
+    stopAccess(doc);
+    doc.stopAccess = startAccess(target);
+  }
   doc.filePath = target;
   doc.savedText = current.value;
+  // It was just written, so it can be: a read-only document saved as a copy
+  // becomes that copy, and can be edited.
+  if (doc.readOnly) {
+    doc.readOnly = false;
+    await callViewer(doc, "setReadOnly", false).catch(() => {});
+  }
   updateTitle();
   sendTabs();
   app.addRecentDocument(target);
@@ -926,6 +1026,15 @@ handleFromViewer("host:open-plugins-folder", async (doc) => {
   if (failed) throw new Error(failed);
 });
 
+// The viewer's layout changed (its own buttons, or the View menu): the menu's
+// radio items follow it.
+ipcMain.on("host:view-mode", (event, mode) => {
+  const doc = senderDoc(event);
+  if (!doc || !isViewMode(mode)) return;
+  doc.viewMode = mode;
+  if (doc === front()) refreshMenu();
+});
+
 // Sent, not asked: the page that asks is gone by the time it is done.
 ipcMain.on("host:reload", (event) => {
   const doc = senderDoc(event);
@@ -1060,6 +1169,13 @@ function cycleTab(step) {
   activate(frame.docs[(i + step + frame.docs.length) % frame.docs.length]);
 }
 
+async function setViewMode(doc, mode) {
+  if (!doc || !doc.viewModes) return;
+  const done = await callViewer(doc, "setViewMode", mode).catch(() => ({}));
+  if (!done.error && !done.missing) doc.viewMode = mode;
+  refreshMenu();
+}
+
 function zoom(by) {
   const doc = front();
   if (!doc || doc.view.webContents.isDestroyed()) return;
@@ -1132,6 +1248,7 @@ function buildMenu() {
     { type: "separator" },
   ];
   const view = [
+    ...layoutMenuItems({ supported: Boolean(doc && doc.viewModes), current: doc && doc.viewMode }, (mode) => setViewMode(front(), mode)),
     { label: "Appearance", submenu: appearance },
     { type: "separator" },
     { label: "Open Documents in Tabs", type: "checkbox", checked: tabs, click: (item) => setTabs(item.checked) },
@@ -1179,6 +1296,7 @@ function buildMenu() {
           : []),
         ...(doc ? [{ label: `${byId(doc.viewer).name} on GitHub`, click: () => openExternal(byId(doc.viewer).source) }] : []),
         ...(doc ? [{ type: "separator" }] : []),
+        { label: "ViewHippo Support…", click: () => openExternal(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`ViewHippo ${app.getVersion()}`)}`) },
         { label: "Hippo Herd Website", click: () => openExternal(HOME_PAGE) },
         { label: "ViewHippo on GitHub", click: () => openExternal(SOURCE) },
       ],
@@ -1267,12 +1385,13 @@ if (!app.requestSingleInstanceLock()) {
     if (process.platform === "win32") app.setAppUserModelId("com.hippoherd.viewhippo");
 
     loadSettings();
+    loadBookmarks();
     nativeTheme.themeSource = settings.theme;
     app.setAboutPanelOptions({
       applicationName: "ViewHippo",
       applicationVersion: app.getVersion(),
       copyright: "Copyright © 2026 Jason Figge · GPL-3.0-or-later",
-      credits: viewerCredits(),
+      credits: `${viewerCredits()}\nSupport: ${SUPPORT_EMAIL}`,
       website: HOME_PAGE,
     });
     lockDownSession();
