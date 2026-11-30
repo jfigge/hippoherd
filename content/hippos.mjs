@@ -600,7 +600,7 @@ export const HERD = [
     stack: "Electron · Vanilla JS",
     license: "GPL-3.0",
     platforms: ["macOS", "Windows", "Linux", "Web"],
-    status: "development",
+    status: "released",
     stores: [],
 
     lead: "Write markdown on the left, read it rendered on the right. MarkHippo reads it with its own CommonMark parser — every one of the spec's 652 examples, byte for byte — built to drive highlighting, autocomplete and navigation from the same tree. In your browser or on your desktop; nothing is uploaded.",
