@@ -518,7 +518,7 @@ export const HERD = [
     stack: "Vanilla JS · jQuery",
     license: "GPL-3.0",
     platforms: ["macOS", "Windows", "Linux", "Web"],
-    status: "development",
+    status: "released",
     stores: [],
 
     lead: "Pinpoint errors for YAML that will not parse — down to the indentation: “indented 3 spaces but siblings use 2”. Plus smart paste that fixes tabs and curly quotes, a tree you can filter by key, path or tag, and warnings for the values other parsers read differently. In your browser or on your desktop; nothing is uploaded.",

@@ -71,7 +71,7 @@
 <div class="hero">
   <img class="hero-mark" src="/marks/yamlhippo.svg" width="84" height="84" alt="" />
   <div class="hero-badge">
-    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg> In development · <span data-version-tag>—</span>
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg> <span data-version-tag>—</span> — available now
   </div>
   <h1>YamlHippo</h1>
   <p class="hero-desc">Most YAML errors are whitespace, and most YAML tools report them as something else. YamlHippo's parser is written by hand, character by character, and keeps the stack of indentation levels that are open — so when a line does not fit, it says so in those words: <code>Line 7, col 1: indented 3 spaces but siblings use 2 (in $.spec.ports)</code>, with a link to the siblings it disagrees with. It fixes what a clipboard does to YAML on paste, shows anchors and aliases as what they are, gives every custom tag — <code>!Ref</code>, <code>!Person</code> — its own colour and a reference built from all its uses, and flags the values a YAML 1.1 parser would read differently: <code>no</code> as false, <code>3.10</code> as 3.1, <code>0755</code> as octal. JsonHippo's sibling, with the same tree, schema and order-blind diff.</p>
