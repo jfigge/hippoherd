@@ -39,7 +39,7 @@
 
   function tab(t) {
     const el = document.createElement("div");
-    el.className = t.dirty ? "tab dirty" : "tab";
+    el.className = ["tab", t.dirty && "dirty", t.readOnly && "readonly"].filter(Boolean).join(" ");
     el.setAttribute("role", "tab");
     el.setAttribute("aria-selected", String(t.id === state.active));
     el.title = t.tooltip;
@@ -54,6 +54,14 @@
     const name = document.createElement("span");
     name.className = "name";
     name.textContent = t.name;
+
+    // A file that cannot be written: a padlock after its name.
+    const lock = document.createElement("img");
+    lock.className = "lock";
+    lock.src = "lock.svg";
+    lock.alt = "Read-only";
+    lock.title = "Read-only: Save makes a copy";
+    lock.hidden = !t.readOnly;
 
     const close = document.createElement("button");
     close.className = "close";
@@ -74,7 +82,7 @@
       if (event.button === 1) api.close(t.id);
     });
 
-    el.append(mark, name, close);
+    el.append(mark, name, lock, close);
     return el;
   }
 

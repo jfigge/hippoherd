@@ -96,11 +96,15 @@ Once the page has booted, set `window.hippoViewer` and dispatch
 ```js
 window.hippoViewer = {
   formats: { reads: ["json"], writes: ["json"] }, // what load() / exportAs() take
-  load(text, { name }) {},  // replace the document; validate it as a paste would
+  load(text, { name, readOnly }) {},  // replace the document; validate it as a paste would.
+                            // readOnly (1.0.0): the file can't be written — optional to honour
   getText() {},             // the current text, for Save and the unsaved-changes check
   exportAs(format) {},      // → { text, dropped: [{ what, where }] }; throws if the text doesn't parse
   setTheme(mode) {},        // optional: "system" | "light" | "dark"
   showAbout() {},           // optional: open the viewer's About (Help → About <Viewer>)
+  getViewMode() {},         // optional (1.0.0), with setViewMode: "edit" | "text" | "view"
+  setViewMode(mode) {},     //   — MarkHippo's layouts, in the View menu on ⌘1/2/3
+  setReadOnly(on) {},       // optional (1.0.0): the file became writable (Save As) or not
 };
 window.dispatchEvent(new Event("hippoviewer-ready"));
 ```
@@ -108,6 +112,17 @@ window.dispatchEvent(new Event("hippoviewer-ready"));
 The host calls these through `webContents.executeJavaScript`. There's no preload
 and no Node, and the renderer stays sandboxed. A viewer without the API still
 opens, but the app can't hand it a file and says so.
+
+### Read-only files and layouts (1.0.0)
+
+A file that exists but can't be written (`fs.access` W_OK fails with EACCES, EPERM
+or EROFS: permissions, a locked file, a read-only volume) opens read-only: the
+viewer gets `readOnly: true` in `load`, the tab shows a padlock, the title says
+"(Read-only)", and Save asks where to save a copy (Save As), after which the
+document is that copy and writable. MarkHippo opens a read-only file in its View
+layout and refuses edits; JsonHippo and YamlHippo ignore the flag, and the host's
+Save As rule still keeps the file safe. A viewer with `setViewMode` gets
+Editor and Preview / Text Only / Preview Only in the View menu (`documents.js`).
 
 ### Conversion (the host's algorithm)
 To convert the document in viewer S into format *t*, owned by viewer T, where S and
@@ -190,6 +205,7 @@ feature-detected; outside ViewHippo there is no bridge.
 | `plugins()` | The user's plugins for this viewer, `<userData>/plugins/<id>/`: each `.js`/`.mjs`, or folder with an `index`, as `viewhippo://<id>/@plugins/…` URLs. |
 | `openPluginsFolder()` | That folder, made if need be, in Finder or Explorer. |
 | `reload()` | The page again, handed back its document as it stands (MarkHippo's Reload plugins). |
+| `viewModeChanged(mode)` | (1.0.0) The page's layout changed from its own buttons; the View menu's radio items follow. |
 
 Each message is answered only for the viewer's own top-level page. `/@plugins/`
 serves only a plugin's kinds of file, from that viewer's folder (`policy.js`).

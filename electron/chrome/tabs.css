@@ -155,6 +155,18 @@ body[hidden] {
   text-overflow: ellipsis;
 }
 
+/* A read-only file: a padlock after its name, grey enough for either
+   theme (lock.svg). */
+.lock {
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+
+.lock[hidden] {
+  display: none;
+}
+
 .close {
   flex: none;
   width: 18px;

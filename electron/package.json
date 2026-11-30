@@ -1,7 +1,7 @@
 {
   "name": "viewhippo-desktop",
   "productName": "ViewHippo",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "private": true,
   "description": "The herd's viewers — JsonHippo, YamlHippo and MarkHippo — in one desktop app.",
   "license": "GPL-3.0-or-later",
@@ -31,6 +31,7 @@
       "main.js",
       "policy.js",
       "router.js",
+      "documents.js",
       "debug.js",
       "host-preload.js",
       "chrome/**/*",
