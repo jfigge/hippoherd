@@ -51,6 +51,8 @@
     // Firmware for one board, and no release to download — `desktop: false`
     // is what stops the card offering a desktop installer for it.
     scanhippo: { name: "Scan Hippo", desktop: false }, // Arduino firmware
+    // The herd's desktop app, released from jfigge/hippoherd.
+    viewhippo: { name: "ViewHippo", desktop: true },
     // Both run in the browser here, and on the desktop inside ViewHippo, the
     // herd's shared desktop app, whose installers their pages offer.
     jsonhippo: { name: "JsonHippo", desktop: true },

@@ -47,11 +47,20 @@ describe("ViewHippo downloads on the site", () => {
   });
 
   test("the generated pages link to ViewHippo's releases", () => {
-    for (const x of HERD.filter((y) => y.desktopApp)) {
-      const page = readFileSync(new URL(`../website${x.page}index.html`, import.meta.url), "utf8");
+    for (const x of HERD.filter((y) => y.desktopApp && y.desktopApp.name !== y.name)) {
+      const page = readFileSync(new URL(`../website${x.page || `/${x.slug}/`}index.html`, import.meta.url), "utf8");
       assert.match(page, /id="downloads"/, `${x.slug}: no downloads section`);
       assert.match(page, /comes inside <strong>ViewHippo<\/strong>/, `${x.slug}: ViewHippo not named`);
       assert.ok(!page.includes(`github.com/jfigge/${x.slug}/releases`), `${x.slug}: still links to its own releases`);
     }
+  });
+
+  test("ViewHippo has a page of its own, with downloads from this repository", () => {
+    const page = readFileSync(new URL("../website/viewhippo/index.html", import.meta.url), "utf8");
+    assert.match(page, /id="downloads"/);
+    assert.match(page, /Get ViewHippo/);
+    assert.ok(page.includes("github.com/jfigge/hippoherd/releases"), "no link to this repository's releases");
+    assert.ok(!page.includes("github.com/jfigge/viewhippo"), "links to a jfigge/viewhippo repository that does not exist");
+    assert.ok(!page.includes("comes inside <strong>ViewHippo</strong>"), "ViewHippo's page says it comes inside itself");
   });
 });
