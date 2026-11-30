@@ -147,6 +147,10 @@ const OS_META = {
 
 const repoUrl = (slug) => `https://github.com/${OWNER}/${slug}`;
 
+// A hippo's own repository: named after its slug, unless `repo` (see
+// content/hippos.mjs) says otherwise — ViewHippo lives in jfigge/hippoherd.
+const repoOf = (hippo) => hippo.repo || hippo.slug;
+
 // Where a hippo's page is on this site: /<slug>/, unless `page` (see
 // content/hippos.mjs) moves it because /<slug>/ is taken — JsonHippo's is the
 // app itself. Every link to a hippo goes through here, so a moved page is
@@ -185,7 +189,7 @@ const hasDownloads = (hippo) => shipped(hippo) || !!hippo.desktopApp;
 // Where the downloads live on GitHub. A shared app's link is its releases list
 // rather than /latest, which is a 404 until the app's first release.
 const releasesUrl = (hippo) =>
-  hippo.desktopApp ? `${repoUrl(hippo.desktopApp.repo)}/releases` : `${repoUrl(hippo.slug)}/releases/latest`;
+  hippo.desktopApp ? `${repoUrl(hippo.desktopApp.repo)}/releases` : `${repoUrl(repoOf(hippo))}/releases/latest`;
 
 // A phone app ships through its store, not through GitHub Releases, so its
 // listing is the thing to link to. Mac App Store entries are deliberately not
@@ -345,7 +349,7 @@ function hippoCard(x) {
         ${h(x.launch)}
       </a>`
     : x.webApp && !x.repoPrivate
-    ? `<a class="btn btn-ghost" href="${repoUrl(x.slug)}" rel="noopener noreferrer">
+    ? `<a class="btn btn-ghost" href="${repoUrl(repoOf(x))}" rel="noopener noreferrer">
         ${GITHUB_MARK}
         View the source
       </a>`
@@ -361,7 +365,7 @@ function hippoCard(x) {
       </a>`
       : x.repoPrivate
         ? "" // no repo a visitor could open — see `repoPrivate` in content/hippos.mjs
-        : `<a class="btn btn-ghost" href="${repoUrl(x.slug)}" rel="noopener noreferrer">
+        : `<a class="btn btn-ghost" href="${repoUrl(repoOf(x))}" rel="noopener noreferrer">
         ${GITHUB_MARK}
         Watch the repo
       </a>`;
@@ -615,12 +619,13 @@ function downloads(x) {
   // A shared desktop app is named up front: the installers a visitor gets are
   // ViewHippo-…, not JsonHippo-…, and that should not be a surprise.
   const app = x.desktopApp;
-  const intro = app
+  const shared = app && app.name !== x.name;
+  const intro = shared
     ? `    <h2 class="section-title">${h(x.name)} on your desktop</h2>
     <p class="section-body">On the desktop, ${h(x.name)} comes inside <strong>${h(app.name)}</strong>, the herd's desktop app: one download that opens ${h(app.formats)} files, each in the viewer made for it. ${h(app.name)} <span data-version>—</span> · free to download and use. No account required.</p>`
     : `    <h2 class="section-title">Get ${h(x.name)}</h2>
     <p class="section-body">Version <span data-version>—</span> · free to download and use. No account required.</p>`;
-  const repo = app ? app.repo : x.slug;
+  const repo = app ? app.repo : repoOf(x);
 
   return `<section class="section section-deep" id="downloads">
   <div class="section-inner">
@@ -640,9 +645,9 @@ ${storeRow}${storeNote}
     <div class="os-grid">
 ${osCards}
     </div>
-
+${x.dlNote ? `\n    <p class="dl-note">${x.dlNote}</p>\n` : ""}
     <p class="dl-note">
-      Every ${app ? `${h(app.name)} ` : ""}build is published on
+      Every ${shared ? `${h(app.name)} ` : ""}build is published on
       <a href="${repoUrl(repo)}/releases" rel="noopener noreferrer" data-release-link>GitHub Releases</a>,
       where you will also find the release notes and every previous version. Prefer to
       build it yourself? The <a href="${repoUrl(repo)}" rel="noopener noreferrer">source</a>
@@ -667,11 +672,11 @@ function notYet(x) {
     ? ""
     : `
     <div class="link-row">
-      <a class="link-card" href="${repoUrl(x.slug)}" rel="noopener noreferrer">
+      <a class="link-card" href="${repoUrl(repoOf(x))}" rel="noopener noreferrer">
         ${GITHUB_MARK}
-        <span>${OWNER}/${x.slug}<small>Source, plans and progress</small></span>
+        <span>${OWNER}/${repoOf(x)}<small>Source, plans and progress</small></span>
       </a>
-      <a class="link-card" href="${repoUrl(x.slug)}/releases" rel="noopener noreferrer" data-release-link>
+      <a class="link-card" href="${repoUrl(repoOf(x))}/releases" rel="noopener noreferrer" data-release-link>
         ${icon("download", 16)}
         <span>Releases<small><span data-version-tag>No release yet</span></small></span>
       </a>
@@ -710,9 +715,9 @@ function links(x) {
       </a>`);
   }
   if (!x.repoPrivate) {
-    rows.push(`      <a class="link-card" href="${repoUrl(x.slug)}" rel="noopener noreferrer">
+    rows.push(`      <a class="link-card" href="${repoUrl(repoOf(x))}" rel="noopener noreferrer">
         ${GITHUB_MARK}
-        <span>${OWNER}/${x.slug}<small>Source, issues and releases</small></span>
+        <span>${OWNER}/${repoOf(x)}<small>Source, issues and releases</small></span>
       </a>`);
   }
   if (x.docs) {
@@ -722,7 +727,7 @@ function links(x) {
       </a>`);
   }
   if (!x.repoPrivate) {
-    rows.push(`      <a class="link-card" href="${repoUrl(x.slug)}#readme" rel="noopener noreferrer">
+    rows.push(`      <a class="link-card" href="${repoUrl(repoOf(x))}#readme" rel="noopener noreferrer">
         ${icon("code", 16)}
         <span>README<small>The short version, on GitHub</small></span>
       </a>`);
@@ -767,7 +772,7 @@ function heroActions(x) {
       ? `<a class="btn ${x.app ? "btn-ghost" : "btn-primary"}" href="#downloads">${icon("download", 16)} Download</a>`
       : x.repoPrivate
         ? `<a class="btn btn-primary" href="#downloads">${icon("clock", 16)} Release status</a>`
-        : `<a class="btn btn-primary" href="${repoUrl(x.slug)}" rel="noopener noreferrer">${GITHUB_MARK} View the source</a>`,
+        : `<a class="btn btn-primary" href="${repoUrl(repoOf(x))}" rel="noopener noreferrer">${GITHUB_MARK} View the source</a>`,
   );
   if (x.domain) {
     actions.push(`<a class="btn btn-ghost" href="https://${h(x.domain)}/" rel="noopener noreferrer">${icon("external", 16)} ${h(x.domain)}</a>`);

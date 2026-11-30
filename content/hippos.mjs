@@ -108,10 +108,21 @@
 //                       previous/next all follow HERD's order, and a divider
 //                       halfway down would put the grid out of step with them.
 //
+//   repo: "…"           Its GitHub repository, when that is not named after
+//                       the slug. ViewHippo is built and released from
+//                       jfigge/hippoherd, so its source, README and release
+//                       links go there rather than to a jfigge/viewhippo that
+//                       does not exist.
+//
+//   dlNote: "…"         A paragraph under the download grid, for what a visitor
+//                       should know before installing — ViewHippo's says which
+//                       builds are signed. Inline markup allowed.
+//
 // HERD's order IS the order on the site. The index grid is three across on a
 // desktop, so every three entries make a row: Rest, Chip and Jump on the first,
-// JsonHippo, YamlHippo and MarkHippo on the second, Mind, Roll and Maze on the
-// third, Duel and Putt on a fourth, then the divider, then Scan and Keep.
+// ViewHippo, JsonHippo and YamlHippo on the second — the app, then the viewers
+// it hosts — MarkHippo, Mind and Roll on the third, Maze, Duel and Putt on a
+// fourth, then the divider, then Scan and Keep.
 
 export const OWNER = "jfigge";
 export const HERD_COLOR = "#2BC4B0";
@@ -309,6 +320,71 @@ export const HERD = [
         icon: "offline",
         title: "Nothing leaves the machine",
         body: "No telemetry, no account, no update beacon. The only network traffic Jump Hippo makes is the SSH you asked it for.",
+      },
+    ],
+  },
+
+  {
+    slug: "viewhippo",
+    name: "ViewHippo",
+    navName: "View Hippo",
+    // The same value as VIEW in scripts/make-marks.mjs, which paints the mark
+    // (the herd's hippo in glasses) this page sits under.
+    color: "#4A55A2",
+    tagline: "The herd's viewers in one desktop app",
+
+    // The desktop app itself, built from electron/ in this repository and
+    // released by .github/workflows/release.yml. `repo` points every source
+    // and release link here, and `desktopApp` reads its downloads from this
+    // repository's Releases, as JsonHippo's and YamlHippo's pages do.
+    repo: "hippoherd",
+    desktopApp: VIEWHIPPO,
+    domain: null,
+    docs: null,
+    stack: "Electron · Vanilla JS",
+    license: "GPL-3.0",
+    platforms: ["macOS", "Windows", "Linux"],
+    status: "released",
+    stores: [],
+
+    lead: "JsonHippo, YamlHippo and MarkHippo in one desktop app. Double-click a JSON, YAML or Markdown file and it opens in the viewer made for it, in a tab, saved back in place. Nothing leaves your machine — the app cancels every network request.",
+
+    blurb:
+      "The herd's viewers run in your browser at hippoherd.com; ViewHippo puts them on your desktop, together. Open a <code>.json</code>, a <code>.yaml</code> or a <code>.md</code> and it goes to the viewer made for it — JsonHippo, YamlHippo or MarkHippo — in a tab of one window, with Open, Save and Save As working on the file itself. JSON converts to YAML and back without leaving the app, with a note on anything YAML can say that JSON cannot. The viewers are the very same pages the site serves, so a fix to one reaches both; the app around them is a thin shell that owns windows, files and menus, and makes no network request at all.",
+
+    dlNote:
+      "The macOS app is signed with a Developer ID and notarized by Apple, so it opens like any other app. The Windows installer is not code-signed yet: if SmartScreen stops it, choose <strong>More info → Run anyway</strong>. On Linux, mark the AppImage executable (<code>chmod +x</code>) and run it.",
+
+    features: [
+      {
+        icon: "layers",
+        title: "Three viewers, one app",
+        body: "JSON goes to JsonHippo, YAML to YamlHippo and Markdown to MarkHippo — <code>.json</code>, <code>.geojson</code>, <code>.yaml</code>, <code>.yml</code>, <code>.md</code> and their kin, matched without regard to case. Each keeps its own settings and themes.",
+      },
+      {
+        icon: "folder",
+        title: "Your files, in place",
+        body: "Open from the dialog, from Finder or Explorer's Open With, or by double-clicking a file. Save writes it back where it came from; the app asks before closing anything with unsaved changes.",
+      },
+      {
+        icon: "grid",
+        title: "One window, tabs",
+        body: "Documents open as tabs in one window — or one at a time, if you prefer. A tab shows the file's name and its full path on hover; the title bar can show either.",
+      },
+      {
+        icon: "shuffle",
+        title: "JSON ⇄ YAML",
+        body: "Convert a JSON document to YAML or back with one command. What does not carry over — comments, anchors, a second document in the stream — is listed rather than silently dropped.",
+      },
+      {
+        icon: "code",
+        title: "The same viewers as the web",
+        body: "The app holds no viewer code of its own: it packages the exact pages hippoherd.com serves. Fix a bug in JsonHippo and the browser and the desktop both get the fix.",
+      },
+      {
+        icon: "offline",
+        title: "Nothing leaves your machine",
+        body: "Every network request is cancelled before it starts. No account, no telemetry, no update beacon — files are read from your disk and written back to it.",
       },
     ],
   },
