@@ -2,6 +2,10 @@
 
 One line per commit that changed the app (`git log -- electron`), newest first.
 
+## 1.0.1 — 2026-12-01
+
+- A file opened while ViewHippo is running is no longer lost when macOS starts a second copy; version 1.0.1
+
 ## 1.0.0 — 2026-11-30
 
 - Version 1.0.0, this changelog, and STORE-PUBLISHING.md

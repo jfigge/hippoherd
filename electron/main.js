@@ -74,7 +74,7 @@ const {
   openFilters,
   renameFor,
 } = require("./router");
-const { isReadOnly, isViewMode, layoutMenuItems, rememberBookmark, parseBookmarks } = require("./documents");
+const { isReadOnly, isViewMode, layoutMenuItems, rememberBookmark, parseBookmarks, handedFiles } = require("./documents");
 
 // `make desktop` runs this file straight from electron/ against the repo's
 // website/, so a viewer's `make site` shows up on reload without a package
@@ -1346,92 +1346,104 @@ function viewerCredits() {
 }
 
 // macOS delivers Finder's "Open With" and drops on the Dock icon here, often
-// before `ready`; those wait for it.
+// before `ready`; those wait until the app has started.
 const pendingFiles = [];
+let started = false;
+let primary = true;
 app.on("open-file", (event, filePath) => {
   event.preventDefault();
-  if (app.isReady()) openPath(filePath);
+  if (!primary) return;
+  if (started) openPath(filePath);
   else pendingFiles.push(filePath);
 });
 
-// One process: a second launch hands its files to the first.
-if (!app.requestSingleInstanceLock()) {
-  app.quit();
-} else {
-  app.on("second-instance", (_event, argv, cwd) => {
-    const files = filesFromArgv(argv, cwd);
-    if (files.length) {
-      files.reduce((p, f) => p.then(() => openPath(f)), Promise.resolve());
-      return;
-    }
-    ensureFrame();
-    showWindow();
+// One process: a second launch hands its files to the first, and quits.
+//
+// The lock is taken at `ready`, not before: on macOS a launch's files arrive
+// as open-file events after this file has run. Taken any earlier, a second
+// copy of the app — one still in Downloads, one Gatekeeper runs from a
+// translocated path, a development build — quit before its files came, and
+// double-clicking a document while ViewHippo was open did nothing. They go
+// across as the lock's additional data; argv (Windows, Linux) goes anyway.
+app.on("second-instance", (_event, argv, cwd, handed) => {
+  const files = [...new Set([...filesFromArgv(argv, cwd), ...handedFiles(handed)])];
+  if (files.length) {
+    files.reduce((p, f) => p.then(() => openPath(f)), Promise.resolve());
+    return;
+  }
+  ensureFrame();
+  showWindow();
+});
+
+app.whenReady().then(async () => {
+  if (!app.requestSingleInstanceLock({ files: [...pendingFiles] })) {
+    primary = false;
+    app.quit();
+    return;
+  }
+  if (!available.length) {
+    dialog.showErrorBox("ViewHippo has no viewers", `No viewer was found in ${WEB_DIR}.`);
+    app.exit(1);
+    return;
+  }
+
+  // A packaged app's Dock and taskbar icons come from the bundle (the .icns
+  // and the .exe). Run from source, the Dock would show Electron's, so it is
+  // given the macOS icon: the mark inside the usual transparent margin.
+  if (process.platform === "darwin" && !app.isPackaged) {
+    app.dock.setIcon(path.join(__dirname, "icons", "mac.png"));
+  }
+  // Groups the taskbar button with the installed app's shortcut.
+  if (process.platform === "win32") app.setAppUserModelId("com.hippoherd.viewhippo");
+
+  loadSettings();
+  loadBookmarks();
+  nativeTheme.themeSource = settings.theme;
+  app.setAboutPanelOptions({
+    applicationName: "ViewHippo",
+    applicationVersion: app.getVersion(),
+    copyright: "Copyright © 2026 Jason Figge · GPL-3.0-or-later",
+    credits: `${viewerCredits()}\nSupport: ${SUPPORT_EMAIL}`,
+    website: HOME_PAGE,
   });
+  lockDownSession();
+  refreshMenu();
 
-  app.whenReady().then(async () => {
-    if (!available.length) {
-      dialog.showErrorBox("ViewHippo has no viewers", `No viewer was found in ${WEB_DIR}.`);
-      app.exit(1);
-      return;
-    }
+  let resume = null;
+  if (debug) {
+    const host = {
+      app,
+      webDir: WEB_DIR,
+      appDir: __dirname,
+      ids: VIEWERS.map((v) => v.id),
+      available,
+      documents: () => (frame ? frame.docs : []),
+      activeDocument: front,
+      window: parentWindow,
+      createDoc,
+      place,
+      activate,
+      deliver,
+      callViewer,
+      reloadViewer,
+      updateTitle,
+      sendTabs,
+      withTimeout,
+    };
+    resume = await debug.restoreSession(host);
+    debug.watch(host);
+  }
 
-    // A packaged app's Dock and taskbar icons come from the bundle (the .icns
-    // and the .exe). Run from source, the Dock would show Electron's, so it is
-    // given the macOS icon: the mark inside the usual transparent margin.
-    if (process.platform === "darwin" && !app.isPackaged) {
-      app.dock.setIcon(path.join(__dirname, "icons", "mac.png"));
-    }
-    // Groups the taskbar button with the installed app's shortcut.
-    if (process.platform === "win32") app.setAppUserModelId("com.hippoherd.viewhippo");
+  started = true;
+  const files = [...pendingFiles.splice(0), ...filesFromArgv(process.argv)];
+  for (const f of files) await openPath(f);
+  if (resume) activate(resume);
+  // Nothing to open: the empty window.
+  ensureFrame();
+});
 
-    loadSettings();
-    loadBookmarks();
-    nativeTheme.themeSource = settings.theme;
-    app.setAboutPanelOptions({
-      applicationName: "ViewHippo",
-      applicationVersion: app.getVersion(),
-      copyright: "Copyright © 2026 Jason Figge · GPL-3.0-or-later",
-      credits: `${viewerCredits()}\nSupport: ${SUPPORT_EMAIL}`,
-      website: HOME_PAGE,
-    });
-    lockDownSession();
-    refreshMenu();
-
-    let resume = null;
-    if (debug) {
-      const host = {
-        app,
-        webDir: WEB_DIR,
-        appDir: __dirname,
-        ids: VIEWERS.map((v) => v.id),
-        available,
-        documents: () => (frame ? frame.docs : []),
-        activeDocument: front,
-        window: parentWindow,
-        createDoc,
-        place,
-        activate,
-        deliver,
-        callViewer,
-        reloadViewer,
-        updateTitle,
-        sendTabs,
-        withTimeout,
-      };
-      resume = await debug.restoreSession(host);
-      debug.watch(host);
-    }
-
-    const files = [...pendingFiles.splice(0), ...filesFromArgv(process.argv)];
-    for (const f of files) await openPath(f);
-    if (resume) activate(resume);
-    // Nothing to open: the empty window.
-    ensureFrame();
-  });
-
-  // One window is the whole app: closing it quits, on macOS as everywhere
-  // else, rather than leaving ViewHippo in the Dock with no window. (Closing
-  // the last tab leaves the window open and empty; it is closing the window
-  // itself — its close button, Close Window, or Quit — that ends the app.)
-  app.on("window-all-closed", () => app.quit());
-}
+// One window is the whole app: closing it quits, on macOS as everywhere
+// else, rather than leaving ViewHippo in the Dock with no window. (Closing
+// the last tab leaves the window open and empty; it is closing the window
+// itself — its close button, Close Window, or Quit — that ends the app.)
+app.on("window-all-closed", () => app.quit());
