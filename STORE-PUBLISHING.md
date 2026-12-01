@@ -102,15 +102,9 @@ Don't bump `electron/package.json`'s version to get past this. That changes the 
 
 In App Store Connect → ViewHippo → **macOS App → 1.0 Prepare for Submission**:
 
-1. **Screenshots:** at least one, at 2880×1800, 2560×1600, 1440×900 or 1280×800. Suggested:
-   - a JSON document in the tree view;
-   - a YAML document with an error pinpointed;
-   - a Markdown document in Editor and Preview;
-   - the same document in Preview Only.
-
-   Take them in a 1440×900 window with ⌘⇧4, then Space, then click the window.
-2. **Promotional text** (optional) and **Description.** Start from ViewHippo's entry in `content/hippos.mjs` (`blurb`, and `features`).
-3. **Keywords:** `json,yaml,markdown,viewer,editor,validator,schema,diff,preview,offline`
+1. **Screenshots:** drag in the four from `store/viewhippo/screenshots/` (2880×1800, in order). `node scripts/store-screenshots.mjs` makes them again from the app's own pages; add `--light` for the light appearance.
+2. **Promotional text, Description, Keywords:** copy them from `store/viewhippo/listing.md`, which has every field with its length limit.
+3. **App icon:** nothing to upload. It comes from the build (`electron/icons/mac.png` → `icon.icns`).
 4. **Support URL** `https://hippoherd.com/viewhippo/` · **Marketing URL** `https://hippoherd.com/`
 5. **Build:** + → choose the processed build.
 6. **App Review Information:**
