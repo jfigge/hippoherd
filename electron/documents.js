@@ -19,10 +19,12 @@
 
 // documents.js — what ViewHippo decides about a document without Electron:
 // whether its file can be written, the View menu's layouts for a viewer that
-// has them, and the Mac App Store build's memory of the files it was given.
+// has them, the Mac App Store build's memory of the files it was given, and
+// the files a second launch hands over.
 "use strict";
 
 const fs = require("node:fs");
+const path = require("node:path");
 
 // ── Read-only files ──────────────────────────────────────────────────────────
 
@@ -102,6 +104,18 @@ function parseBookmarks(json) {
   }
 }
 
+// ── Files handed over by a second launch ─────────────────────────────────────
+// A second copy of the app passes the files macOS gave it as the instance
+// lock's additional data. It comes from another process, so only absolute
+// paths in a `files` array are taken.
+
+/** The absolute paths in a second launch's `{ files }`, or none. */
+function handedFiles(data) {
+  const files = data && typeof data === "object" ? data.files : null;
+  if (!Array.isArray(files)) return [];
+  return files.filter((f) => typeof f === "string" && path.isAbsolute(f));
+}
+
 module.exports = {
   isReadOnly,
   VIEW_MODES,
@@ -110,4 +124,5 @@ module.exports = {
   BOOKMARK_LIMIT,
   rememberBookmark,
   parseBookmarks,
+  handedFiles,
 };

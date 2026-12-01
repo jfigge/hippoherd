@@ -309,8 +309,8 @@ describe("make debug", () => {
   });
 });
 
-describe("documents: read-only files, layouts and bookmarks", () => {
-  const { isReadOnly, VIEW_MODES, isViewMode, layoutMenuItems, rememberBookmark, parseBookmarks } = documents;
+describe("documents: read-only files, layouts, bookmarks and handed-over files", () => {
+  const { isReadOnly, VIEW_MODES, isViewMode, layoutMenuItems, rememberBookmark, parseBookmarks, handedFiles } = documents;
 
   test("a file without write permission is read-only; a writable or missing one is not", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "viewhippo-ro-"));
@@ -379,5 +379,13 @@ describe("documents: read-only files, layouts and bookmarks", () => {
     assert.deepEqual(parseBookmarks('{"/a.md":"A","/b.md":3,"/c.md":""}'), { "/a.md": "A" });
     assert.deepEqual(parseBookmarks("not json"), {});
     assert.deepEqual(parseBookmarks("[1,2]"), {});
+  });
+
+  test("a second launch's files: only absolute paths in a files array", () => {
+    assert.deepEqual(handedFiles({ files: ["/a/one.md", "two.yaml", 3, null, "/b/three.json"] }), ["/a/one.md", "/b/three.json"]);
+    assert.deepEqual(handedFiles({ files: "/a/one.md" }), []);
+    assert.deepEqual(handedFiles({}), []);
+    assert.deepEqual(handedFiles(null), []);
+    assert.deepEqual(handedFiles(undefined), []);
   });
 });
