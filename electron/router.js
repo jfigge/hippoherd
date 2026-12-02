@@ -47,7 +47,7 @@ const VIEWERS = Object.freeze([
   // JsonHippo would report as errors, so they are left out.
   viewer({
     id: "jsonhippo",
-    name: "JsonHippo",
+    name: "Json Hippo",
     format: "json",
     formatName: "JSON",
     model: "tree",
@@ -55,10 +55,10 @@ const VIEWERS = Object.freeze([
     source: "https://github.com/jfigge/jsonhippo",
     extensions: ["json", "jsn", "geojson", "jsonld"],
   }),
-  viewer({ id: "yamlhippo", name: "YamlHippo", format: "yaml", formatName: "YAML", model: "tree", color: "#F5CC00", source: "https://github.com/jfigge/yamlhippo", extensions: ["yaml", "yml"] }),
+  viewer({ id: "yamlhippo", name: "Yaml Hippo", format: "yaml", formatName: "YAML", model: "tree", color: "#F5CC00", source: "https://github.com/jfigge/yamlhippo", extensions: ["yaml", "yml"] }),
   viewer({
     id: "markhippo",
-    name: "MarkHippo",
+    name: "Mark Hippo",
     color: "#E06000",
     source: "https://github.com/jfigge/markhippo",
     format: "markdown",

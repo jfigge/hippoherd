@@ -1,6 +1,6 @@
-# Publishing ViewHippo to the Mac App Store
+# Publishing View Hippo to the Mac App Store
 
-ViewHippo ships two ways on macOS:
+View Hippo ships two ways on macOS:
 
 - **Direct download.** A notarized DMG from GitHub Releases, built by `release.yml` on a version tag.
 - **The Mac App Store.** A sandboxed, universal `.pkg`, built by `make dist-mas` and uploaded by hand (or by the `store-mas` job, once it's switched on).
@@ -31,7 +31,7 @@ Bundle ID **`com.hippoherd.viewhippo`** · team **2C564TQ2FY** · category **Dev
 
 ## Step 2 — App Store Connect record, once (appstoreconnect.apple.com → Apps → + → New App)
 
-- Platform **macOS**, name **ViewHippo** (or "ViewHippo – JSON, YAML & Markdown" if the name is taken), primary language English (U.S.), bundle ID `com.hippoherd.viewhippo`, SKU `viewhippo`.
+- Platform **macOS**, name **View Hippo** (or "View Hippo – JSON, YAML & Markdown" if the name is taken), primary language English (U.S.), bundle ID `com.hippoherd.viewhippo`, SKU `viewhippo`.
 - **App Information:**
   - Category **Developer Tools**; secondary **Productivity**.
   - Content rights: it contains no third-party content.
@@ -55,13 +55,13 @@ Open the built app, then work through every item below. The relaunch steps matte
 - [ ] **Save As…** to `~/Documents/test.md`, then **quit**, relaunch, and **File → Open Recent → test.md**. Then edit and **⌘S**. *This is the security-scoped bookmark. If it fails with "Couldn't save", stop here.*
 - [ ] Finder → right-click a `.md` → **Open With → ViewHippo**. It opens, and ⌘S saves.
 - [ ] **Read-only:** in Terminal, `chmod a-w ~/Documents/locked.md`, then open it.
-  - The tab shows a padlock, the title says "(Read-only)", and MarkHippo shows the preview only.
+  - The tab shows a padlock, the title says "(Read-only)", and Mark Hippo shows the preview only.
   - ⌘S asks where to save a copy.
-- [ ] **View → Editor and Preview / Text Only / Preview Only** (⌘1/⌘2/⌘3) switch MarkHippo's layout. The buttons in its status bar move the menu's tick too.
+- [ ] **View → Editor and Preview / Text Only / Preview Only** (⌘1/⌘2/⌘3) switch Mark Hippo's layout. The buttons in its status bar move the menu's tick too.
 - [ ] **File → Convert to YAML** on a JSON document. It opens an untitled YAML tab.
-- [ ] MarkHippo **Export → PDF…** and **Print…** both work.
-- [ ] MarkHippo **Plugins → Open plugins folder** opens a folder inside the app's container.
-- [ ] **Help → ViewHippo Support…** opens a mail to hippoherd@gmail.com. *App Review guideline 1.5 wants a contact route in the app.*
+- [ ] Mark Hippo **Export → PDF…** and **Print…** both work.
+- [ ] Mark Hippo **Plugins → Open plugins folder** opens a folder inside the app's container.
+- [ ] **Help → View Hippo Support…** opens a mail to hippoherd@gmail.com. *App Review guideline 1.5 wants a contact route in the app.*
 - [ ] The window appears every time, including a cold launch with no file. *Chip Hippo was rejected under 2.1(a) for a window that never showed.*
 
 ## Step 4 — Build the store package
@@ -100,7 +100,7 @@ Don't bump `electron/package.json`'s version to get past this. That changes the 
 
 ## Step 6 — The version page, then submit
 
-In App Store Connect → ViewHippo → **macOS App → 1.0 Prepare for Submission**:
+In App Store Connect → View Hippo → **macOS App → 1.0 Prepare for Submission**:
 
 1. **Screenshots:** drag in the four from `store/viewhippo/screenshots/` (2880×1800, in order). `node scripts/store-screenshots.mjs` makes them again from the app's own pages; add `--light` for the light appearance.
 2. **Promotional text, Description, Keywords:** copy them from `store/viewhippo/listing.md`, which has every field with its length limit.
@@ -117,7 +117,7 @@ In App Store Connect → ViewHippo → **macOS App → 1.0 Prepare for Submissio
 ## Step 7 — Once it is live
 
 - Copy the listing URL. It looks like `https://apps.apple.com/us/app/viewhippo/id<number>?mt=12`.
-- Add the store badge in `content/hippos.mjs`. On ViewHippo's entry (and on JsonHippo, YamlHippo and MarkHippo, which offer ViewHippo's downloads), set `stores: [MAS("<url>")]`.
+- Add the store badge in `content/hippos.mjs`. On View Hippo's entry (and on Json Hippo, Yaml Hippo and Mark Hippo, which offer View Hippo's downloads), set `stores: [MAS("<url>")]`.
 - Then run `node scripts/build-site.mjs` and `make test`, and open a PR.
 
 ## Later — let CI do Steps 4–5

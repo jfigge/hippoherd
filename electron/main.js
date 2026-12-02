@@ -359,7 +359,7 @@ function explainMissingApi(doc) {
   doc.warned = true;
   const viewer = byId(doc.viewer);
   showError(
-    `This build of ${viewer.name} can't exchange documents with ViewHippo yet.`,
+    `This build of ${viewer.name} can't exchange documents with View Hippo yet.`,
     `It predates the viewer API the app uses to open, save and convert files. ` +
       `You can still paste into it, or use its own Load from file button.`,
   );
@@ -379,7 +379,7 @@ function updateTitle() {
   const win = parentWindow();
   if (!win) return;
   const doc = frame.active;
-  const title = !doc ? "ViewHippo" : settings.fullPath && doc.filePath ? doc.filePath : displayName(doc);
+  const title = !doc ? "View Hippo" : settings.fullPath && doc.filePath ? doc.filePath : displayName(doc);
   win.setTitle(doc && doc.readOnly ? `${title} (Read-only)` : title);
   if (process.platform === "darwin") {
     win.setRepresentedFilename((doc && doc.filePath) || "");
@@ -461,7 +461,7 @@ function ensureFrame() {
     height: 860,
     minWidth: 720,
     minHeight: 480,
-    title: "ViewHippo",
+    title: "View Hippo",
     backgroundColor: nativeTheme.shouldUseDarkColors ? BACKGROUND.dark : BACKGROUND.light,
     // Windows and Linux take the window (and taskbar) icon from here; macOS
     // uses the bundle's, and in development the Dock icon set at startup.
@@ -819,12 +819,12 @@ async function openPath(filePath) {
   const viewer = viewerForFile(resolved);
   if (!viewer) {
     const kinds = availableViewers(available).map((v) => v.formatName).join(" and ");
-    showError(`ViewHippo can't open “${name}”.`, `It opens ${kinds} documents.`);
+    showError(`View Hippo can't open “${name}”.`, `It opens ${kinds} documents.`);
     return;
   }
   if (!available.includes(viewer.id)) {
     showError(
-      `${viewer.name} isn't in this version of ViewHippo yet.`,
+      `${viewer.name} isn't in this version of View Hippo yet.`,
       `“${name}” is a ${viewer.formatName} document. ${viewer.name} will open it once it joins the app.`,
     );
     return;
@@ -1428,8 +1428,25 @@ function buildMenu() {
     ],
   };
 
+  // The appMenu role's items, spelled out: the role labels About, Hide and Quit
+  // with app.name, which is package.json's one-word productName.
+  const appMenu = {
+    role: "appMenu",
+    submenu: [
+      { role: "about", label: "About View Hippo" },
+      { type: "separator" },
+      { role: "services" },
+      { type: "separator" },
+      { role: "hide", label: "Hide View Hippo" },
+      { role: "hideOthers" },
+      { role: "unhide" },
+      { type: "separator" },
+      { role: "quit", label: "Quit View Hippo" },
+    ],
+  };
+
   const template = [
-    ...(isMac ? [{ role: "appMenu" }] : []),
+    ...(isMac ? [appMenu] : []),
     { label: "File", submenu: file },
     editMenu({ isMac, canFind: Boolean(doc && doc.find) }, (command) => find(front(), command)),
     { label: "View", submenu: view },
@@ -1444,9 +1461,9 @@ function buildMenu() {
           : []),
         ...(doc ? [{ label: `${byId(doc.viewer).name} on GitHub`, click: () => openExternal(byId(doc.viewer).source) }] : []),
         ...(doc ? [{ type: "separator" }] : []),
-        { label: "ViewHippo Support…", click: () => openExternal(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`ViewHippo ${app.getVersion()}`)}`) },
+        { label: "View Hippo Support…", click: () => openExternal(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`View Hippo ${app.getVersion()}`)}`) },
         { label: "Hippo Herd Website", click: () => openExternal(HOME_PAGE) },
-        { label: "ViewHippo on GitHub", click: () => openExternal(SOURCE) },
+        { label: "View Hippo on GitHub", click: () => openExternal(SOURCE) },
       ],
     },
   ];
@@ -1530,7 +1547,7 @@ app.whenReady().then(async () => {
     return;
   }
   if (!available.length) {
-    dialog.showErrorBox("ViewHippo has no viewers", `No viewer was found in ${WEB_DIR}.`);
+    dialog.showErrorBox("View Hippo has no viewers", `No viewer was found in ${WEB_DIR}.`);
     app.exit(1);
     return;
   }
@@ -1548,7 +1565,7 @@ app.whenReady().then(async () => {
   loadBookmarks();
   nativeTheme.themeSource = settings.theme;
   app.setAboutPanelOptions({
-    applicationName: "ViewHippo",
+    applicationName: "View Hippo",
     applicationVersion: app.getVersion(),
     copyright: "Copyright © 2026 Jason Figge · GPL-3.0-or-later",
     credits: `${viewerCredits()}\nSupport: ${SUPPORT_EMAIL}`,

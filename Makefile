@@ -1,16 +1,16 @@
 # ─────────────────────────────────────────────────────────────────────────────
-#  hippoherd.com, and ViewHippo — the desktop app that hosts the herd's viewers
+#  hippoherd.com, and View Hippo — the desktop app that hosts the herd's viewers
 #
 #  The site needs none of this: it is plain Node with no dependencies (see the
 #  README), and its workflow never runs make. This Makefile is the desktop
 #  app's, which packages the viewers already published under website/ —
-#  JsonHippo, YamlHippo and MarkHippo — inside an Electron shell (electron/).
+#  Json Hippo, Yaml Hippo and Mark Hippo — inside an Electron shell (electron/).
 # ─────────────────────────────────────────────────────────────────────────────
 #
 # Recipes stick to POSIX sh and to what GNU make 3.81 (the one macOS ships)
 # understands, so every target runs unchanged on macOS and Linux — and, for the
 # desktop targets, on Windows under MSYS2, which is how the Release workflow
-# runs them there. JsonHippo's Makefile, which this one follows.
+# runs them there. Json Hippo's Makefile, which this one follows.
 
 WORKSPACE := $(realpath $(dir $(realpath $(firstword $(MAKEFILE_LIST)))))
 WEB_DIR   := $(WORKSPACE)/website
@@ -29,7 +29,7 @@ DESKTOP_DIR  := $(BUILD_DIR)/electron
 VERSION := $(shell cd "$(ELECTRON_DIR)" && node -p "require('./package.json').version" 2>/dev/null)
 
 # ── Release signing environment ───────────────────────────────────────────────
-# The same variables, read the same way, as Rest Hippo's and JsonHippo's
+# The same variables, read the same way, as Rest Hippo's and Json Hippo's
 # Makefiles: credentials for SIGNED installers, all optional — with none set,
 # electron-builder emits unsigned artifacts and skips notarization. Locally they
 # come from release.env (git-ignored; see release.env.example). The
@@ -110,7 +110,7 @@ VIEWERS  ?= jsonhippo yamlhippo markhippo
 
 help:
 	@echo ""
-	@echo "  Hippo Herd — the site, and ViewHippo, the desktop app hosting the herd's viewers"
+	@echo "  Hippo Herd — the site, and View Hippo, the desktop app hosting the herd's viewers"
 	@echo ""
 	@echo "  The site needs no make: see the README (node scripts/build-site.mjs, …)."
 	@echo ""
@@ -274,14 +274,14 @@ mas-dev:
 		-c.mac.notarize=false -c.masDev.entitlements="$(MAS_ENTITLEMENTS)" -c.masDev.entitlementsInherit="$(MAS_ENTITLEMENTS_INHERIT)" ) && \
 	echo "  → $(DESKTOP_DIR)/dist/"
 
-# Re-render electron/icons/ from ViewHippo's mark, website/marks/viewhippo.svg,
+# Re-render electron/icons/ from View Hippo's mark, website/marks/viewhippo.svg,
 # which scripts/make-marks.mjs writes (re-run that first after changing the
 # mark). Runs under Electron (see the script).
 icons: electron/node_modules
 	cd "$(ELECTRON_DIR)" && npx electron ../scripts/make-icons.mjs
 
 # Copy the macOS signing credentials from RELEASE_ENV into this repository's
-# Actions secrets, where the Release workflow reads them — JsonHippo's and Rest
+# Actions secrets, where the Release workflow reads them — Json Hippo's and Rest
 # Hippo's sync-mac. Each value is piped to `gh secret set`, never echoed; an
 # empty one is skipped rather than stored, because an empty CSC_LINK breaks the
 # build. The MAS certificates and profile (MAS_*) are set by hand; see the

@@ -60,7 +60,7 @@
 //                       to count), and its buttons open the app and its source
 //                       instead of "Learn more" and a release. Always paired
 //                       with externalSite: the app is copied in from its own
-//                       repository. No hippo is one today — JsonHippo was, until
+//                       repository. No hippo is one today — Json Hippo was, until
 //                       it shipped desktop builds, and is now `app` + `page`.
 //
 //   app: "/<path>/"     The hippo ALSO runs on this site, at that path — its
@@ -74,7 +74,7 @@
 //   page: "/<path>/"    Where the generated page goes, when /<slug>/ is taken.
 //                       Every link to the hippo — card, nav, footer, 404,
 //                       sitemap, previous/next — follows it. It exists for
-//                       `app`: JsonHippo's app has been at /jsonhippo/ since it
+//                       `app`: Json Hippo's app has been at /jsonhippo/ since it
 //                       launched, so its page is /jsonhippo/about/, inside the
 //                       app's directory. jfigge/jsonhippo's `make site` copies
 //                       the app around about/ rather than deleting it. The
@@ -83,15 +83,8 @@
 //   launch: "Play"      The word on the Launch button of a hippo with an `app`.
 //                       A game is played, not launched; Duel Hippo's says Play.
 //
-//   navName: "…"        The label in the "The Hippos" nav dropdown, when it
-//                       should differ from `name`. The rest of the herd is two
-//                       words there ("Rest Hippo"), so JsonHippo, YamlHippo and
-//                       MarkHippo carry "Json Hippo" etc. to match; their
-//                       `name` — the product's own spelling — is used
-//                       everywhere else. Defaults to `name`.
-//
 //   desktopApp: {…}     The hippo's desktop build is a SHARED app, not its
-//                       own: ViewHippo, which hosts JsonHippo, YamlHippo and MarkHippo
+//                       own: View Hippo, which hosts Json Hippo, Yaml Hippo and Mark Hippo
 //                       (features/viewhippo-app-build-brief.md). Its downloads
 //                       are that app's — read from the app's repository's
 //                       Releases (`repo`), not the hippo's — and its page says
@@ -109,19 +102,19 @@
 //                       halfway down would put the grid out of step with them.
 //
 //   repo: "…"           Its GitHub repository, when that is not named after
-//                       the slug. ViewHippo is built and released from
+//                       the slug. View Hippo is built and released from
 //                       jfigge/hippoherd, so its source, README and release
 //                       links go there rather than to a jfigge/viewhippo that
 //                       does not exist.
 //
 //   dlNote: "…"         A paragraph under the download grid, for what a visitor
-//                       should know before installing — ViewHippo's says which
+//                       should know before installing — View Hippo's says which
 //                       builds are signed. Inline markup allowed.
 //
 // HERD's order IS the order on the site. The index grid is three across on a
 // desktop, so every three entries make a row: Rest, Chip and Jump on the first,
-// ViewHippo, JsonHippo and YamlHippo on the second — the app, then the viewers
-// it hosts — MarkHippo, Roll and Duel on the third, Putt alone on a fourth,
+// View Hippo, Json Hippo and Yaml Hippo on the second — the app, then the viewers
+// it hosts — Mark Hippo, Roll and Duel on the third, Putt alone on a fourth,
 // then the divider, then Mind, Maze, Scan and Keep.
 
 export const OWNER = "jfigge";
@@ -147,11 +140,11 @@ const MAS = (url) => ({
   url: url,
 });
 
-// ViewHippo: the herd's desktop app, built and released from this repository
+// View Hippo: the herd's desktop app, built and released from this repository
 // (electron/, .github/workflows/release.yml). One download that opens JSON and
-// YAML files in JsonHippo and YamlHippo, and Markdown in MarkHippo.
+// YAML files in Json Hippo and Yaml Hippo, and Markdown in Mark Hippo.
 const VIEWHIPPO = {
-  name: "ViewHippo",
+  name: "View Hippo",
   repo: "hippoherd",
   formats: "JSON, YAML and Markdown",
 };
@@ -326,8 +319,7 @@ export const HERD = [
 
   {
     slug: "viewhippo",
-    name: "ViewHippo",
-    navName: "View Hippo",
+    name: "View Hippo",
     // The same value as VIEW in scripts/make-marks.mjs, which paints the mark
     // (the herd's hippo in glasses) this page sits under.
     color: "#4A55A2",
@@ -336,7 +328,7 @@ export const HERD = [
     // The desktop app itself, built from electron/ in this repository and
     // released by .github/workflows/release.yml. `repo` points every source
     // and release link here, and `desktopApp` reads its downloads from this
-    // repository's Releases, as JsonHippo's and YamlHippo's pages do.
+    // repository's Releases, as Json Hippo's and Yaml Hippo's pages do.
     repo: "hippoherd",
     desktopApp: VIEWHIPPO,
     domain: null,
@@ -347,10 +339,10 @@ export const HERD = [
     status: "released",
     stores: [],
 
-    lead: "JsonHippo, YamlHippo and MarkHippo in one desktop app. Double-click a JSON, YAML or Markdown file and it opens in the viewer made for it, in a tab, saved back in place. Nothing leaves your machine — the app cancels every network request.",
+    lead: "Json Hippo, Yaml Hippo and Mark Hippo in one desktop app. Double-click a JSON, YAML or Markdown file and it opens in the viewer made for it, in a tab, saved back in place. Nothing leaves your machine — the app cancels every network request.",
 
     blurb:
-      "The herd's viewers run in your browser at hippoherd.com; ViewHippo puts them on your desktop, together. Open a <code>.json</code>, a <code>.yaml</code> or a <code>.md</code> and it goes to the viewer made for it — JsonHippo, YamlHippo or MarkHippo — in a tab of one window, with Open, Save and Save As working on the file itself. JSON converts to YAML and back without leaving the app, with a note on anything YAML can say that JSON cannot. The viewers are the very same pages the site serves, so a fix to one reaches both; the app around them is a thin shell that owns windows, files and menus, and makes no network request at all.",
+      "The herd's viewers run in your browser at hippoherd.com; View Hippo puts them on your desktop, together. Open a <code>.json</code>, a <code>.yaml</code> or a <code>.md</code> and it goes to the viewer made for it — Json Hippo, Yaml Hippo or Mark Hippo — in a tab of one window, with Open, Save and Save As working on the file itself. JSON converts to YAML and back without leaving the app, with a note on anything YAML can say that JSON cannot. The viewers are the very same pages the site serves, so a fix to one reaches both; the app around them is a thin shell that owns windows, files and menus, and makes no network request at all.",
 
     dlNote:
       "The macOS app is signed with a Developer ID and notarized by Apple, so it opens like any other app. The Windows installer is not code-signed yet: if SmartScreen stops it, choose <strong>More info → Run anyway</strong>. On Linux, mark the AppImage executable (<code>chmod +x</code>) and run it.",
@@ -359,7 +351,7 @@ export const HERD = [
       {
         icon: "layers",
         title: "Three viewers, one app",
-        body: "JSON goes to JsonHippo, YAML to YamlHippo and Markdown to MarkHippo — <code>.json</code>, <code>.geojson</code>, <code>.yaml</code>, <code>.yml</code>, <code>.md</code> and their kin, matched without regard to case. Each keeps its own settings and themes.",
+        body: "JSON goes to Json Hippo, YAML to Yaml Hippo and Markdown to Mark Hippo — <code>.json</code>, <code>.geojson</code>, <code>.yaml</code>, <code>.yml</code>, <code>.md</code> and their kin, matched without regard to case. Each keeps its own settings and themes.",
       },
       {
         icon: "folder",
@@ -379,7 +371,7 @@ export const HERD = [
       {
         icon: "code",
         title: "The same viewers as the web",
-        body: "The app holds no viewer code of its own: it packages the exact pages hippoherd.com serves. Fix a bug in JsonHippo and the browser and the desktop both get the fix.",
+        body: "The app holds no viewer code of its own: it packages the exact pages hippoherd.com serves. Fix a bug in Json Hippo and the browser and the desktop both get the fix.",
       },
       {
         icon: "offline",
@@ -391,8 +383,7 @@ export const HERD = [
 
   {
     slug: "jsonhippo",
-    name: "JsonHippo",
-    navName: "Json Hippo",
+    name: "Json Hippo",
     // Hue 276, found the way Maze's and Scan's were: the midpoint of the
     // widest arc still free once Scan took 94 — the 64 degrees between Rest at
     // 246 and Maze at 310. Readable as accent text on #1c1c1c (4.69:1) with the
@@ -402,7 +393,7 @@ export const HERD = [
     color: "#B65CF0",
     tagline: "JSON viewer with pinpoint errors",
 
-    // JsonHippo runs here, at hippoherd.com/jsonhippo/, and ships as a desktop
+    // Json Hippo runs here, at hippoherd.com/jsonhippo/, and ships as a desktop
     // app too — so it is modelled like Rest Hippo and Chip Hippo, with a
     // generated page, a version and downloads, rather than as a webApp whose
     // card opens the app. Two things are its own:
@@ -414,9 +405,9 @@ export const HERD = [
     //         nav, footer and the rest all lead here; the page's Launch
     //         button leads on to the app.
     //
-    // The desktop build is ViewHippo's (`desktopApp`): its downloads come
+    // The desktop build is View Hippo's (`desktopApp`): its downloads come
     // from this repository's GitHub Releases through versions.json, published
-    // when electron/package.json's version moves. JsonHippo's own standalone
+    // when electron/package.json's version moves. Json Hippo's own standalone
     // app is retired.
     app: "/jsonhippo/",
     desktopApp: VIEWHIPPO,
@@ -436,7 +427,7 @@ export const HERD = [
     lead: "Pinpoint errors for JSON that will not parse — line, column, what was expected and the path to it — plus smart paste of escaped JSON, a tree you can filter, and a diff that ignores order. In your browser or on your desktop; nothing is uploaded.",
 
     blurb:
-      "“Invalid JSON” is useless when the input is five megabytes long. JsonHippo's tokenizer and parser are written by hand, character by character, so when a document fails it says <em>where</em>: <code>Line 123982, col 9: expected ',' or '}' but found string \"zip\" (in $.people[4321].address)</code> — and one click puts the caret on the bad character. It also recognises the JSON that APIs and logs hand back as an escaped string and unescapes it on paste, filters its tree by key, value, regex or path, and compares two documents by content rather than by line. Launch it right here in the browser, or install it: the desktop app is the same page in its own window, and it makes no network request at all. Inspired by jsonviewer.stack.hu, which its author has used for years.",
+      "“Invalid JSON” is useless when the input is five megabytes long. Json Hippo's tokenizer and parser are written by hand, character by character, so when a document fails it says <em>where</em>: <code>Line 123982, col 9: expected ',' or '}' but found string \"zip\" (in $.people[4321].address)</code> — and one click puts the caret on the bad character. It also recognises the JSON that APIs and logs hand back as an escaped string and unescapes it on paste, filters its tree by key, value, regex or path, and compares two documents by content rather than by line. Launch it right here in the browser, or install it: the desktop app is the same page in its own window, and it makes no network request at all. Inspired by jsonviewer.stack.hu, which its author has used for years.",
 
     features: [
       {
@@ -489,8 +480,7 @@ export const HERD = [
 
   {
     slug: "yamlhippo",
-    name: "YamlHippo",
-    navName: "Yaml Hippo",
+    name: "Yaml Hippo",
     // Lemon yellow, hue 50 — the Y. It sits 13 degrees past Keep's amber at
     // 37 and is told apart from it by being lighter and greener. As accent
     // text on #1c1c1c it reads at 12.0:1; the white hippo on top of it is
@@ -501,14 +491,14 @@ export const HERD = [
     color: "#F5CC00",
     tagline: "YAML viewer with pinpoint errors",
 
-    // Modelled on JsonHippo, its sibling: the web app runs here, at
+    // Modelled on Json Hippo, its sibling: the web app runs here, at
     // /yamlhippo/, copied in by `make site` in jfigge/yamlhippo (an rsync
     // --delete of its dist/ that leaves about/ alone), and this generator
     // writes the page about it at /yamlhippo/about/. Its user guide ships
     // inside the app, at /yamlhippo/docs/.
     //
-    // It has no desktop build of its own: ViewHippo, the herd's desktop app,
-    // hosts it with JsonHippo (`desktopApp`), and its page offers that app's
+    // It has no desktop build of its own: View Hippo, the herd's desktop app,
+    // hosts it with Json Hippo (`desktopApp`), and its page offers that app's
     // downloads.
     app: "/yamlhippo/",
     desktopApp: VIEWHIPPO,
@@ -524,7 +514,7 @@ export const HERD = [
     lead: "Pinpoint errors for YAML that will not parse — down to the indentation: “indented 3 spaces but siblings use 2”. Plus smart paste that fixes tabs and curly quotes, a tree you can filter by key, path or tag, and warnings for the values other parsers read differently. In your browser or on your desktop; nothing is uploaded.",
 
     blurb:
-      "Most YAML errors are whitespace, and most YAML tools report them as something else. YamlHippo's parser is written by hand, character by character, and keeps the stack of indentation levels that are open — so when a line does not fit, it says so in those words: <code>Line 7, col 1: indented 3 spaces but siblings use 2 (in $.spec.ports)</code>, with a link to the siblings it disagrees with. It fixes what a clipboard does to YAML on paste, shows anchors and aliases as what they are, gives every custom tag — <code>!Ref</code>, <code>!Person</code> — its own colour and a reference built from all its uses, and flags the values a YAML 1.1 parser would read differently: <code>no</code> as false, <code>3.10</code> as 3.1, <code>0755</code> as octal. JsonHippo's sibling, with the same tree, schema and order-blind diff.",
+      "Most YAML errors are whitespace, and most YAML tools report them as something else. Yaml Hippo's parser is written by hand, character by character, and keeps the stack of indentation levels that are open — so when a line does not fit, it says so in those words: <code>Line 7, col 1: indented 3 spaces but siblings use 2 (in $.spec.ports)</code>, with a link to the siblings it disagrees with. It fixes what a clipboard does to YAML on paste, shows anchors and aliases as what they are, gives every custom tag — <code>!Ref</code>, <code>!Person</code> — its own colour and a reference built from all its uses, and flags the values a YAML 1.1 parser would read differently: <code>no</code> as false, <code>3.10</code> as 3.1, <code>0755</code> as octal. Json Hippo's sibling, with the same tree, schema and order-blind diff.",
 
     features: [
       {
@@ -540,7 +530,7 @@ export const HERD = [
       {
         icon: "shield",
         title: "The values parsers disagree on",
-        body: "<code>country: NO</code> is false to a YAML 1.1 parser, <code>python: 3.10</code> is 3.1, <code>0755</code> is 493 and <code>1:30</code> is 90. YamlHippo reads YAML 1.2 and flags each one rather than silently picking a side.",
+        body: "<code>country: NO</code> is false to a YAML 1.1 parser, <code>python: 3.10</code> is 3.1, <code>0755</code> is 493 and <code>1:30</code> is 90. Yaml Hippo reads YAML 1.2 and flags each one rather than silently picking a side.",
       },
       {
         icon: "search",
@@ -567,9 +557,8 @@ export const HERD = [
 
   {
     slug: "markhippo",
-    name: "MarkHippo",
-    navName: "Mark Hippo",
-    // Orange, hue 25.7: the colour of MarkHippo's own logo and app
+    name: "Mark Hippo",
+    // Orange, hue 25.7: the colour of Mark Hippo's own logo and app
     // (src/img/markhippo.svg, and --brand in its src/css/app.css), chosen
     // there rather than found in a gap on the wheel the way Maze's, Scan's
     // and Json's were — it sits 11 degrees short of Keep's amber at 37, and
@@ -580,17 +569,17 @@ export const HERD = [
     color: "#E06000",
     tagline: "Markdown editor on its own parser",
 
-    // Modelled on JsonHippo: the web app runs here, at /markhippo/, copied in
+    // Modelled on Json Hippo: the web app runs here, at /markhippo/, copied in
     // by `make site` in jfigge/markhippo (an rsync --delete of its dist/ that
     // leaves about/ alone), and this generator writes the page about it at
     // /markhippo/about/. Its user guide ships inside the app, at
     // /markhippo/docs/ — on this site, so the sitemap lists it.
     //
-    // The desktop build is ViewHippo's (`desktopApp`), as JsonHippo's and
-    // YamlHippo's are: ViewHippo serves a MarkHippo plugin every kind of file
-    // MarkHippo's own shell does, finds plugins the same way, and gives the
+    // The desktop build is View Hippo's (`desktopApp`), as Json Hippo's and
+    // Yaml Hippo's are: View Hippo serves a Mark Hippo plugin every kind of file
+    // Mark Hippo's own shell does, finds plugins the same way, and gives the
     // page the same plugins / folder / reload bridge — test/desktop.test.mjs
-    // holds it to that. MarkHippo's standalone app (jfigge/markhippo's
+    // holds it to that. Mark Hippo's standalone app (jfigge/markhippo's
     // electron/) has no release, and the site does not offer it.
     app: "/markhippo/",
     desktopApp: VIEWHIPPO,
@@ -603,10 +592,10 @@ export const HERD = [
     status: "released",
     stores: [],
 
-    lead: "Write markdown on the left, read it rendered on the right. MarkHippo reads it with its own CommonMark parser — every one of the spec's 652 examples, byte for byte — built to drive highlighting, autocomplete and navigation from the same tree. In your browser or on your desktop; nothing is uploaded.",
+    lead: "Write markdown on the left, read it rendered on the right. Mark Hippo reads it with its own CommonMark parser — every one of the spec's 652 examples, byte for byte — built to drive highlighting, autocomplete and navigation from the same tree. In your browser or on your desktop; nothing is uploaded.",
 
     blurb:
-      "Open a <code>.md</code> file on a Mac and you get plain text. MarkHippo renders it: a split pane with the markdown on the left and the document on the right, updated a moment after you stop typing. Underneath is a parser written for it rather than borrowed — the whole of CommonMark 0.31.2, with every block and inline element knowing exactly which characters of the source it came from, and only the blocks around an edit reparsed as you type. That one tree renders the preview, colours the editor and drives autocomplete that teaches the syntax as you type — <code>/</code> for headings, lists and code blocks, the languages on a code fence — and lays out the outline, the minimap and synced scrolling. The core knows no markdown at all — it hosts plugins, and CommonMark is the first of them. Paste a screenshot and it goes into the document; print it, save it as a PDF, or export it as an HTML page, RTF for Pages and Word, or plain text.",
+      "Open a <code>.md</code> file on a Mac and you get plain text. Mark Hippo renders it: a split pane with the markdown on the left and the document on the right, updated a moment after you stop typing. Underneath is a parser written for it rather than borrowed — the whole of CommonMark 0.31.2, with every block and inline element knowing exactly which characters of the source it came from, and only the blocks around an edit reparsed as you type. That one tree renders the preview, colours the editor and drives autocomplete that teaches the syntax as you type — <code>/</code> for headings, lists and code blocks, the languages on a code fence — and lays out the outline, the minimap and synced scrolling. The core knows no markdown at all — it hosts plugins, and CommonMark is the first of them. Paste a screenshot and it goes into the document; print it, save it as a PDF, or export it as an HTML page, RTF for Pages and Word, or plain text.",
 
 
     features: [
@@ -746,7 +735,7 @@ export const HERD = [
   {
     slug: "duelhippo",
     name: "Duel Hippo",
-    // Hue 122, found the way Scan's and JsonHippo's were: the midpoint of the
+    // Hue 122, found the way Scan's and Json Hippo's were: the midpoint of the
     // widest arc still free, the 56 degrees between Scan at 94 and Chip at
     // 150. A grass green, which is also the colour of the airfield the game
     // starts on. Readable as accent text on #1c1c1c (4.72:1) with the white
@@ -756,7 +745,7 @@ export const HERD = [
     color: "#279B2B",
     tagline: "Biplane dogfighter, in 3D",
 
-    // Modelled on JsonHippo: the game runs here, at hippoherd.com/duelhippo/
+    // Modelled on Json Hippo: the game runs here, at hippoherd.com/duelhippo/
     // (`app`, the web build copied in by `make site` in jfigge/duelhippo,
     // which leaves about/ alone), and this generated page sits inside it at
     // /duelhippo/about/ (`page`). Desktop installers come from its own GitHub
