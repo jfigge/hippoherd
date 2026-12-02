@@ -2,8 +2,10 @@
 
 One line per commit that changed the app (`git log -- electron`), newest first.
 
-## Unreleased
+## 1.1.0 — 2026-12-02
 
+- A file changed outside the app is noticed: its tab says so, and the viewer can reload it or merge the changes; version 1.1.0
+- Find and replace in Json Hippo, Yaml Hippo and Mark Hippo
 - Names are two words wherever they are shown: View Hippo, Json Hippo, Yaml Hippo and Mark Hippo
 
 ## 1.0.1 — 2026-12-01
