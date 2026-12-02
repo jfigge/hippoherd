@@ -65,9 +65,9 @@ const HERD = [
 const OWNER = "jfigge";
 
 // Hippos whose desktop build is a shared app released from another repository:
-// JsonHippo, YamlHippo and MarkHippo ship inside ViewHippo, which this repository builds
-// and releases — and ViewHippo's own page reads the same releases. Their entries are that repository's latest release, so their
-// pages offer ViewHippo's installers. Mirrors `desktopApp` in
+// Json Hippo, Yaml Hippo and Mark Hippo ship inside View Hippo, which this repository builds
+// and releases — and View Hippo's own page reads the same releases. Their entries are that repository's latest release, so their
+// pages offer View Hippo's installers. Mirrors `desktopApp` in
 // content/hippos.mjs; test/site.test.mjs keeps the two in step.
 export const RELEASES_FROM = {
   viewhippo: "hippoherd",

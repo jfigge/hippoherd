@@ -22,7 +22,8 @@
 // A tab always shows the short name, and its tooltip always the full path
 // (features/viewhippo-tabs-addendum.md). Click a tab to show it; click its ×,
 // or middle-click it, to close it. A tab with unsaved changes shows a dot in
-// place of its ×, until the pointer is on it. Each tab carries its viewer's logo, and the
+// place of its ×, until the pointer is on it, and one whose file changed on
+// disk, or went, a mark after its name. Each tab carries its viewer's logo, and the
 // right of the strip the theme, which the viewers' own headers would. With no
 // document open the page says how to open one instead. Everything else is
 // main.js's: this page holds no state of its own beyond the last state it was
@@ -39,7 +40,7 @@
 
   function tab(t) {
     const el = document.createElement("div");
-    el.className = ["tab", t.dirty && "dirty", t.readOnly && "readonly"].filter(Boolean).join(" ");
+    el.className = ["tab", t.dirty && "dirty", t.readOnly && "readonly", t.disk && `disk-${t.disk}`].filter(Boolean).join(" ");
     el.setAttribute("role", "tab");
     el.setAttribute("aria-selected", String(t.id === state.active));
     el.title = t.tooltip;
@@ -63,6 +64,16 @@
     lock.title = "Read-only: Save makes a copy";
     lock.hidden = !t.readOnly;
 
+    // Its file changed on disk, or went, and that is not settled yet.
+    const disk = document.createElement("span");
+    disk.className = "disk";
+    disk.setAttribute("role", "img");
+    const note = t.disk === "gone" ? "Deleted or moved" : "Changed on disk";
+    disk.setAttribute("aria-label", note);
+    disk.title = note;
+    disk.textContent = t.disk === "gone" ? "✕" : "↻";
+    disk.hidden = !t.disk;
+
     const close = document.createElement("button");
     close.className = "close";
     close.type = "button";
@@ -82,7 +93,7 @@
       if (event.button === 1) api.close(t.id);
     });
 
-    el.append(mark, name, lock, close);
+    el.append(mark, name, lock, disk, close);
     return el;
   }
 
