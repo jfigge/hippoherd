@@ -1,10 +1,10 @@
-# ViewHippo — Mac App Store listing
+# View Hippo — Mac App Store listing
 
 What goes into App Store Connect (STORE-PUBLISHING.md, Steps 2 and 6). Each field's limit is in brackets.
 
 ## App name [30]
 
-ViewHippo
+View Hippo
 
 ## Subtitle [30]
 
@@ -16,22 +16,22 @@ JSON, YAML and Markdown, each in a viewer made for it: errors pinpointed to the 
 
 ## Description [4000]
 
-ViewHippo opens JSON, YAML and Markdown files in a viewer made for each kind, in tabs in one window. Double-click a file, and it opens in the right one; Save writes it back where it came from.
+View Hippo opens JSON, YAML and Markdown files in a viewer made for each kind, in tabs in one window. Double-click a file, and it opens in the right one; Save writes it back where it came from.
 
-JSON — JsonHippo
+JSON — Json Hippo
 • Errors pinpointed to the line and column, with what was expected and what was found
 • A tree you can filter by key, value or $.path, and expand level by level
 • A JSON Schema inferred from your document, written as JSON or YAML
 • Diff two documents, ignoring key order
 • Warnings for valid JSON that is probably a mistake: duplicate keys, numbers too big to keep exactly
 
-YAML — YamlHippo
+YAML — Yaml Hippo
 • Indentation errors said in plain words: "indented 3 spaces but siblings use 2", with a link to the siblings
 • Warnings for the values other parsers read differently: no as false, 3.10 as 3.1, 0755 as octal
 • Anchors, aliases and custom tags shown for what they are, with a reference for every tag
 • A tree, a schema and a diff, as for JSON
 
-Markdown — MarkHippo
+Markdown — Mark Hippo
 • Three layouts: Editor and Preview side by side, Text only for room to write, Preview only to read — ⌘1, ⌘2, ⌘3
 • Syntax colours as you type, and suggestions for headings, lists, links and code
 • Tables, task lists, footnotes, math and diagrams
@@ -43,9 +43,9 @@ Between them
 • Light and dark appearance, following the system or chosen
 
 Private by design
-ViewHippo makes no network connections at all — every request is cancelled before it starts. No account, no tracking, no analytics. Your files are read from your disk and written back to it, and nowhere else.
+View Hippo makes no network connections at all — every request is cancelled before it starts. No account, no tracking, no analytics. Your files are read from your disk and written back to it, and nowhere else.
 
-ViewHippo is free and open source (GPL-3.0). The same viewers run in your browser at hippoherd.com.
+View Hippo is free and open source (GPL-3.0). The same viewers run in your browser at hippoherd.com.
 
 ## Keywords [100]
 
@@ -80,4 +80,4 @@ Nothing to upload. A Mac app's App Store icon comes from the build: `electron/ic
 
 ## App Review notes
 
-Open any .json, .yaml or .md file with File → Open… (or drag one onto the window). No account, sign-in or network access is needed. Help → ViewHippo Support… reaches the developer.
+Open any .json, .yaml or .md file with File → Open… (or drag one onto the window). No account, sign-in or network access is needed. Help → View Hippo Support… reaches the developer.

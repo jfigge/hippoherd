@@ -167,6 +167,31 @@ body[hidden] {
   display: none;
 }
 
+/* Its file changed on disk, or went. */
+.disk {
+  flex: none;
+  color: #b07800;
+  font: 600 13px/18px system-ui, sans-serif;
+}
+
+.disk-gone .disk {
+  color: #c4271d;
+}
+
+.disk[hidden] {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .disk {
+    color: #e3b341;
+  }
+
+  .disk-gone .disk {
+    color: #ff7b72;
+  }
+}
+
 .close {
   flex: none;
   width: 18px;

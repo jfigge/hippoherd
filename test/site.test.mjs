@@ -17,15 +17,15 @@
  * with Hippo Herd. If not, see <https://www.gnu.org/licenses/>.
  */
 
-// The site's side of ViewHippo: JsonHippo's and YamlHippo's pages offer
-// ViewHippo's installers, read from this repository's releases.
+// The site's side of View Hippo: Json Hippo's and Yaml Hippo's pages offer
+// View Hippo's installers, read from this repository's releases.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { classify, RELEASES_FROM } from "../scripts/build-versions.mjs";
 import { HERD } from "../content/hippos.mjs";
 
-describe("ViewHippo downloads on the site", () => {
+describe("View Hippo downloads on the site", () => {
   test("build-versions reads the same repositories as content/hippos.mjs's desktopApp", () => {
     const fromContent = Object.fromEntries(HERD.filter((x) => x.desktopApp).map((x) => [x.slug, x.desktopApp.repo]));
     assert.deepEqual(RELEASES_FROM, fromContent);
@@ -46,22 +46,31 @@ describe("ViewHippo downloads on the site", () => {
     });
   });
 
-  test("the generated pages link to ViewHippo's releases", () => {
+  test("the generated pages link to View Hippo's releases", () => {
     for (const x of HERD.filter((y) => y.desktopApp && y.desktopApp.name !== y.name)) {
       const page = readFileSync(new URL(`../website${x.page || `/${x.slug}/`}index.html`, import.meta.url), "utf8");
       assert.match(page, /id="downloads"/, `${x.slug}: no downloads section`);
-      assert.match(page, /comes inside <strong>ViewHippo<\/strong>/, `${x.slug}: ViewHippo not named`);
+      assert.match(page, /comes inside <strong>View Hippo<\/strong>/, `${x.slug}: View Hippo not named`);
       assert.ok(!page.includes(`github.com/jfigge/${x.slug}/releases`), `${x.slug}: still links to its own releases`);
     }
   });
 
-  test("ViewHippo has a page of its own, with downloads from this repository", () => {
+  test("View Hippo has a page of its own, with downloads from this repository", () => {
     const page = readFileSync(new URL("../website/viewhippo/index.html", import.meta.url), "utf8");
     assert.match(page, /id="downloads"/);
-    assert.match(page, /Get ViewHippo/);
+    assert.match(page, /Get View Hippo/);
     assert.ok(page.includes("github.com/jfigge/hippoherd/releases"), "no link to this repository's releases");
     assert.ok(!page.includes("github.com/jfigge/viewhippo"), "links to a jfigge/viewhippo repository that does not exist");
-    assert.ok(!page.includes("comes inside <strong>ViewHippo</strong>"), "ViewHippo's page says it comes inside itself");
+    assert.ok(!page.includes("comes inside <strong>View Hippo</strong>"), "View Hippo's page says it comes inside itself");
+  });
+});
+
+describe("the hippos' names", () => {
+  test("every one is two words: “Json Hippo”, not “JsonHippo”", () => {
+    for (const x of HERD) {
+      assert.match(x.name, /^[A-Z][a-z]+ Hippo$/, x.slug);
+      if (x.desktopApp) assert.match(x.desktopApp.name, /^[A-Z][a-z]+ Hippo$/, x.slug);
+    }
   });
 });
 

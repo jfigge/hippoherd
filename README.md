@@ -19,7 +19,7 @@ get nothing".
 | Duel Hippo | Biplane dogfighter in 3D, alone or up to nine players online — played here, and on the desktop | [hippoherd.com/duelhippo](https://hippoherd.com/duelhippo/) (the game) | [jfigge/duelhippo](https://github.com/jfigge/duelhippo) |
 | Mind Hippo | ML runtime written from scratch in Go | — | [jfigge/mindhippo](https://github.com/jfigge/mindhippo) |
 | Roll Hippo | Shake-to-roll dice tray ([App Store](https://apps.apple.com/us/app/roll-hippo/id6798933169); Android to come) | — | [jfigge/rollhippo](https://github.com/jfigge/rollhippo) |
-| JsonHippo | JSON viewer with pinpoint errors — runs here, and on the desktop | [hippoherd.com/jsonhippo](https://hippoherd.com/jsonhippo/) (the app) | [jfigge/jsonhippo](https://github.com/jfigge/jsonhippo) |
+| Json Hippo | JSON viewer with pinpoint errors — runs here, and on the desktop | [hippoherd.com/jsonhippo](https://hippoherd.com/jsonhippo/) (the app) | [jfigge/jsonhippo](https://github.com/jfigge/jsonhippo) |
 
 ## What the site does
 
@@ -49,7 +49,7 @@ scripts/make-marks.mjs     → website/marks/*.svg + favicon.svg
 website/                   The site itself — committed, and served as-is
 website/rollhippo/         NOT generated — Roll Hippo's own site, copied in
 website/mazehippo/         NOT generated — Maze Hippo's own site, copied in
-electron/                  ViewHippo, the desktop app's shell (see below)
+electron/                  View Hippo, the desktop app's shell (see below)
 ```
 
 `website/` is generated **and** committed, so a checkout can be served with any
@@ -113,7 +113,7 @@ nothing here ever needs to know they exist.
 
 ### `website/jsonhippo/`: the app, with its page inside it
 
-JsonHippo is a static web app, and `hippoherd.com/jsonhippo/` is where it
+Json Hippo is a static web app, and `hippoherd.com/jsonhippo/` is where it
 runs. It also ships desktop installers, so it is otherwise an ordinary hippo,
 modelled like Rest Hippo and Chip Hippo: a generated page, a version on its
 card, and downloads from its GitHub Releases through `versions.json`. Two
@@ -149,7 +149,7 @@ Two more things about its entry:
   `url` is drawn as a greyed-out "Coming soon" badge (`build-site.mjs`), for
   whenever a listing is on its way.
 
-(`webApp: true`, which JsonHippo carried until it had desktop builds, is still
+(`webApp: true`, which Json Hippo carried until it had desktop builds, is still
 supported for a hippo that is a web page and nothing else.)
 
 ### Adding a hippo
@@ -166,10 +166,10 @@ The nav dropdown, the footer, the sitemap, the 404 page, the previous/next
 links and the index grid all come from that list, so none of them needs
 touching.
 
-## The desktop app: ViewHippo
+## The desktop app: View Hippo
 
-This repo also builds **ViewHippo**, a desktop app: a thin Electron shell
-(`electron/`) hosting the herd's viewers, JsonHippo, YamlHippo and MarkHippo, in
+This repo also builds **View Hippo**, a desktop app: a thin Electron shell
+(`electron/`) hosting the herd's viewers, Json Hippo, Yaml Hippo and Mark Hippo, in
 one window of tabs. It has no viewer logic of its own. The viewers it hosts
 are exactly the ones published here, `website/<viewer>/`, minus their `about/`
 pages. A viewer joins the app when its `make site` lands it here, and a viewer
@@ -195,7 +195,7 @@ Releases are `.github/workflows/release.yml`. Bump `version` in
 `electron/package.json` and push to publish the DMG/Windows/Linux installers to
 this repo's GitHub Releases. The Mac App Store package is built alongside once
 `vars.MAS_ENABLED` is set. When the release is published, the workflow
-redeploys the site. JsonHippo's and YamlHippo's pages then offer the new
+redeploys the site. Json Hippo's and Yaml Hippo's pages then offer the new
 installers, because `desktopApp` in `content/hippos.mjs` and `RELEASES_FROM`
 in `scripts/build-versions.mjs` point both pages at this repo's releases.
 

@@ -17,15 +17,15 @@
   <meta name="theme-color" content="#F5CC00" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="description" content="Pinpoint errors for YAML that will not parse — down to the indentation: &quot;indented 3 spaces but siblings use 2&quot;. Plus smart paste that fixes tabs and curly quotes, a tree you can filter by key, path or tag, and warnings for the values other parsers read differently. In your browser or on your desktop; nothing is uploaded." />
-  <title>YamlHippo — YAML viewer with pinpoint errors · Hippo Herd</title>
+  <title>Yaml Hippo — YAML viewer with pinpoint errors · Hippo Herd</title>
   <link rel="canonical" href="https://hippoherd.com/yamlhippo/about/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Hippo Herd" />
-  <meta property="og:title" content="YamlHippo — YAML viewer with pinpoint errors · Hippo Herd" />
+  <meta property="og:title" content="Yaml Hippo — YAML viewer with pinpoint errors · Hippo Herd" />
   <meta property="og:description" content="Pinpoint errors for YAML that will not parse — down to the indentation: &quot;indented 3 spaces but siblings use 2&quot;. Plus smart paste that fixes tabs and curly quotes, a tree you can filter by key, path or tag, and warnings for the values other parsers read differently. In your browser or on your desktop; nothing is uploaded." />
   <meta property="og:url" content="https://hippoherd.com/yamlhippo/about/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="YamlHippo — YAML viewer with pinpoint errors · Hippo Herd" />
+  <meta name="twitter:title" content="Yaml Hippo — YAML viewer with pinpoint errors · Hippo Herd" />
   <meta name="twitter:description" content="Pinpoint errors for YAML that will not parse — down to the indentation: &quot;indented 3 spaces but siblings use 2&quot;. Plus smart paste that fixes tabs and curly quotes, a tree you can filter by key, path or tag, and warnings for the values other parsers read differently. In your browser or on your desktop; nothing is uploaded." />
   <link rel="stylesheet" href="/site.css" />
 </head>
@@ -73,10 +73,10 @@
   <div class="hero-badge">
     <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg> <span data-version-tag>—</span> — available now
   </div>
-  <h1>YamlHippo</h1>
-  <p class="hero-desc">Most YAML errors are whitespace, and most YAML tools report them as something else. YamlHippo's parser is written by hand, character by character, and keeps the stack of indentation levels that are open — so when a line does not fit, it says so in those words: <code>Line 7, col 1: indented 3 spaces but siblings use 2 (in $.spec.ports)</code>, with a link to the siblings it disagrees with. It fixes what a clipboard does to YAML on paste, shows anchors and aliases as what they are, gives every custom tag — <code>!Ref</code>, <code>!Person</code> — its own colour and a reference built from all its uses, and flags the values a YAML 1.1 parser would read differently: <code>no</code> as false, <code>3.10</code> as 3.1, <code>0755</code> as octal. JsonHippo's sibling, with the same tree, schema and order-blind diff.</p>
+  <h1>Yaml Hippo</h1>
+  <p class="hero-desc">Most YAML errors are whitespace, and most YAML tools report them as something else. Yaml Hippo's parser is written by hand, character by character, and keeps the stack of indentation levels that are open — so when a line does not fit, it says so in those words: <code>Line 7, col 1: indented 3 spaces but siblings use 2 (in $.spec.ports)</code>, with a link to the siblings it disagrees with. It fixes what a clipboard does to YAML on paste, shows anchors and aliases as what they are, gives every custom tag — <code>!Ref</code>, <code>!Person</code> — its own colour and a reference built from all its uses, and flags the values a YAML 1.1 parser would read differently: <code>no</code> as false, <code>3.10</code> as 3.1, <code>0755</code> as octal. Json Hippo's sibling, with the same tree, schema and order-blind diff.</p>
   <div class="hero-actions">
-    <a class="btn btn-primary" href="/yamlhippo/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Launch YamlHippo</a>
+    <a class="btn btn-primary" href="/yamlhippo/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg> Launch Yaml Hippo</a>
     <a class="btn btn-ghost" href="#downloads"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download</a>
   </div>
   <p class="hero-platforms">macOS · Windows · Linux · Web &nbsp;·&nbsp; Vanilla JS · jQuery &nbsp;·&nbsp; GPL-3.0</p>
@@ -104,7 +104,7 @@
       <div class="feature-card">
         <div class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3>The values parsers disagree on</h3>
-        <p><code>country: NO</code> is false to a YAML 1.1 parser, <code>python: 3.10</code> is 3.1, <code>0755</code> is 493 and <code>1:30</code> is 90. YamlHippo reads YAML 1.2 and flags each one rather than silently picking a side.</p>
+        <p><code>country: NO</code> is false to a YAML 1.1 parser, <code>python: 3.10</code> is 3.1, <code>0755</code> is 493 and <code>1:30</code> is 90. Yaml Hippo reads YAML 1.2 and flags each one rather than silently picking a side.</p>
       </div>
 
       <div class="feature-card">
@@ -137,8 +137,8 @@
 <section class="section section-deep" id="downloads">
   <div class="section-inner">
     <p class="section-tag">Downloads</p>
-    <h2 class="section-title">YamlHippo on your desktop</h2>
-    <p class="section-body">On the desktop, YamlHippo comes inside <strong>ViewHippo</strong>, the herd's desktop app: one download that opens JSON, YAML and Markdown files, each in the viewer made for it. ViewHippo <span data-version>—</span> · free to download and use. No account required.</p>
+    <h2 class="section-title">Yaml Hippo on your desktop</h2>
+    <p class="section-body">On the desktop, Yaml Hippo comes inside <strong>View Hippo</strong>, the herd's desktop app: one download that opens JSON, YAML and Markdown files, each in the viewer made for it. View Hippo <span data-version>—</span> · free to download and use. No account required.</p>
 
     <div class="detected" data-detected>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -210,7 +210,7 @@
     </div>
 
     <p class="dl-note">
-      Every ViewHippo build is published on
+      Every View Hippo build is published on
       <a href="https://github.com/jfigge/hippoherd/releases" rel="noopener noreferrer" data-release-link>GitHub Releases</a>,
       where you will also find the release notes and every previous version. Prefer to
       build it yourself? The <a href="https://github.com/jfigge/hippoherd" rel="noopener noreferrer">source</a>
@@ -224,7 +224,7 @@
 <section class="section">
   <div class="section-inner">
     <p class="section-tag">Where to go next</p>
-    <h2 class="section-title">YamlHippo, everywhere else</h2>
+    <h2 class="section-title">Yaml Hippo, everywhere else</h2>
     <p class="section-body">The herd page is the introduction. These are the places the project actually lives.</p>
     <div class="link-row">
       <a class="link-card" href="/yamlhippo/">
@@ -255,10 +255,10 @@
   <a href="/jsonhippo/about/">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
     <img src="/marks/jsonhippo.svg" width="32" height="32" alt="" />
-    <span><small>Previous</small>JsonHippo</span>
+    <span><small>Previous</small>Json Hippo</span>
   </a>
   <a href="/markhippo/about/">
-    <span style="text-align:right"><small>Next</small>MarkHippo</span>
+    <span style="text-align:right"><small>Next</small>Mark Hippo</span>
     <img src="/marks/markhippo.svg" width="32" height="32" alt="" />
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
   </a>
@@ -277,13 +277,13 @@
       &nbsp;·&nbsp;
       <a href="/jumphippo/">Jump Hippo</a>
       &nbsp;·&nbsp;
-      <a href="/viewhippo/">ViewHippo</a>
+      <a href="/viewhippo/">View Hippo</a>
       &nbsp;·&nbsp;
-      <a href="/jsonhippo/about/">JsonHippo</a>
+      <a href="/jsonhippo/about/">Json Hippo</a>
       &nbsp;·&nbsp;
-      <a href="/yamlhippo/about/">YamlHippo</a>
+      <a href="/yamlhippo/about/">Yaml Hippo</a>
       &nbsp;·&nbsp;
-      <a href="/markhippo/about/">MarkHippo</a>
+      <a href="/markhippo/about/">Mark Hippo</a>
       &nbsp;·&nbsp;
       <a href="/rollhippo/">Roll Hippo</a>
       &nbsp;·&nbsp;
