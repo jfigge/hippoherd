@@ -52,13 +52,13 @@
     // is what stops the card offering a desktop installer for it.
     scanhippo: { name: "Scan Hippo", desktop: false }, // Arduino firmware
     // The herd's desktop app, released from jfigge/hippoherd.
-    viewhippo: { name: "ViewHippo", desktop: true },
-    // Both run in the browser here, and on the desktop inside ViewHippo, the
+    viewhippo: { name: "View Hippo", desktop: true },
+    // Both run in the browser here, and on the desktop inside View Hippo, the
     // herd's shared desktop app, whose installers their pages offer.
-    jsonhippo: { name: "JsonHippo", desktop: true },
-    yamlhippo: { name: "YamlHippo", desktop: true },
-    // Likewise: in the browser here, and on the desktop inside ViewHippo.
-    markhippo: { name: "MarkHippo", desktop: true },
+    jsonhippo: { name: "Json Hippo", desktop: true },
+    yamlhippo: { name: "Yaml Hippo", desktop: true },
+    // Likewise: in the browser here, and on the desktop inside View Hippo.
+    markhippo: { name: "Mark Hippo", desktop: true },
     // A game with desktop installers, also played in the browser here.
     // `mobile` is what its page says to a phone or tablet, which has no
     // installer to be offered but can play it in the browser.

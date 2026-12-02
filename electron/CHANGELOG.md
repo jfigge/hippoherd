@@ -1,6 +1,10 @@
-# ViewHippo changelog
+# View Hippo changelog
 
 One line per commit that changed the app (`git log -- electron`), newest first.
+
+## Unreleased
+
+- Names are two words wherever they are shown: View Hippo, Json Hippo, Yaml Hippo and Mark Hippo
 
 ## 1.0.1 — 2026-12-01
 

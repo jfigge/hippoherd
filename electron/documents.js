@@ -45,25 +45,35 @@ async function isReadOnly(file) {
 
 // ── Layouts ──────────────────────────────────────────────────────────────────
 // A viewer with layouts (MarkHippo: hippoViewer.setViewMode) gets them in the
-// View menu, as radio items on ⌘1/2/3. The ids are the viewer's own.
+// View menu, as radio items on ⌘1 to ⌘4. The ids are the viewer's own; a
+// viewer that lists its layouts (getViewModes) is offered only those, and one
+// that does not, the three there were before Diff.
 
 const VIEW_MODES = Object.freeze([
   { id: "edit", label: "Editor and Preview", accelerator: "CmdOrCtrl+1" },
   { id: "text", label: "Text Only", accelerator: "CmdOrCtrl+2" },
   { id: "view", label: "Preview Only", accelerator: "CmdOrCtrl+3" },
+  { id: "diff", label: "Diff", accelerator: "CmdOrCtrl+4" },
 ]);
+
+const UNLISTED_MODES = Object.freeze(["edit", "text", "view"]);
+
+/** The layouts a viewer has, from what its getViewModes() answered (undefined: it has none to call). */
+function viewModesFrom(listed) {
+  return Array.isArray(listed) ? VIEW_MODES.map((m) => m.id).filter((id) => listed.includes(id)) : [...UNLISTED_MODES];
+}
 
 const isViewMode = (id) => VIEW_MODES.some((m) => m.id === id);
 
 /**
  * The View menu's layout items for the front document: none when its viewer
- * has no layouts, else one radio item each, the current one checked, then a
- * separator. `pick(id)` is called with the layout chosen.
+ * has no layouts, else one radio item for each it has (`supported`: their
+ * ids), the current one checked, then a separator. `pick(id)` is called with the layout chosen.
  */
 function layoutMenuItems({ supported, current }, pick) {
-  if (!supported) return [];
+  if (!supported || !supported.length) return [];
   return [
-    ...VIEW_MODES.map((m) => ({
+    ...VIEW_MODES.filter((m) => supported.includes(m.id)).map((m) => ({
       label: m.label,
       type: "radio",
       accelerator: m.accelerator,
@@ -72,6 +82,74 @@ function layoutMenuItems({ supported, current }, pick) {
     })),
     { type: "separator" },
   ];
+}
+
+// ── The Edit menu ───────────────────────────────────────────────────────────
+
+/** What Edit's Find items are, and their keys. */
+const FIND_ITEMS = Object.freeze([
+  { id: "find", label: "Find…", mac: "Cmd+F", other: "Ctrl+F" },
+  { id: "next", label: "Find Next", mac: "Cmd+G", other: "F3" },
+  { id: "previous", label: "Find Previous", mac: "Shift+Cmd+G", other: "Shift+F3" },
+  { id: "replace", label: "Replace…", mac: "Alt+Cmd+F", other: "Ctrl+H" },
+]);
+
+/**
+ * The Edit menu: the one Electron's editMenu role makes (roles, which is what
+ * makes the clipboard shortcuts work on macOS), with Find. `find(id)` is called
+ * with the item chosen; with `canFind` false they are greyed out.
+ */
+function editMenu({ isMac, canFind = true }, find) {
+  const role = (...roles) => roles.map((r) => ({ role: r }));
+  const line = { type: "separator" };
+  return {
+    label: "Edit",
+    submenu: [
+      ...role("undo", "redo"),
+      line,
+      ...role("cut", "copy", "paste"),
+      ...(isMac ? role("pasteAndMatchStyle", "delete", "selectAll") : [...role("delete"), line, ...role("selectAll")]),
+      line,
+      ...FIND_ITEMS.map(({ id, label, mac, other }) => ({ label, accelerator: isMac ? mac : other, enabled: canFind, click: () => find(id) })),
+      ...(isMac
+        ? [
+            line,
+            {
+              label: "Substitutions",
+              submenu: [...role("showSubstitutions"), line, ...role("toggleSmartQuotes", "toggleSmartDashes", "toggleTextReplacement")],
+            },
+            { label: "Speech", submenu: role("startSpeaking", "stopSpeaking") },
+          ]
+        : []),
+    ],
+  };
+}
+
+// ── Changed on disk ──────────────────────────────────────────────────────────
+
+/** What a tab says about its file: "", "changed" or "gone" (disk-watch.js `pending`). */
+const diskMark = (pending) => (pending ? pending.kind : "");
+
+/** The words that follow a tab's path in its tooltip. */
+const DISK_NOTES = Object.freeze({ "": "", changed: " — changed on disk", gone: " — deleted or moved" });
+
+/** Save's question about a file that changed on disk: the dialog, and what each button means. */
+function saveQuestion(name, { ok, conflicts = [] }) {
+  const choices = ok ? ["merge", "overwrite", "cancel"] : ["overwrite", "cancel"];
+  const labels = { merge: "Merge", overwrite: "Overwrite", cancel: "Cancel" };
+  const why = conflicts.length ? `They can't be merged: ${conflicts.slice(0, 3).join("; ")}${conflicts.length > 3 ? `; and ${conflicts.length - 3} more` : ""}.` : "They can't be merged.";
+  return {
+    choices,
+    options: {
+      type: "warning",
+      message: `“${name}” has changed on disk since you opened or saved it.`,
+      detail: ok ? "Merge keeps those changes and yours. Overwrite replaces them with your text." : `${why} Overwrite replaces what is on disk with your text.`,
+      buttons: choices.map((c) => labels[c]),
+      // Never Overwrite by pressing Return.
+      defaultId: ok ? 0 : 1,
+      cancelId: choices.indexOf("cancel"),
+    },
+  };
 }
 
 // ── Security-scoped bookmarks (Mac App Store) ────────────────────────────────
@@ -120,7 +198,12 @@ module.exports = {
   isReadOnly,
   VIEW_MODES,
   isViewMode,
+  viewModesFrom,
   layoutMenuItems,
+  editMenu,
+  diskMark,
+  DISK_NOTES,
+  saveQuestion,
   BOOKMARK_LIMIT,
   rememberBookmark,
   parseBookmarks,

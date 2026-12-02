@@ -102,9 +102,15 @@ window.hippoViewer = {
   exportAs(format) {},      // → { text, dropped: [{ what, where }] }; throws if the text doesn't parse
   setTheme(mode) {},        // optional: "system" | "light" | "dark"
   showAbout() {},           // optional: open the viewer's About (Help → About <Viewer>)
-  getViewMode() {},         // optional (1.0.0), with setViewMode: "edit" | "text" | "view"
-  setViewMode(mode) {},     //   — MarkHippo's layouts, in the View menu on ⌘1/2/3
+  getViewMode() {},         // optional (1.0.0), with setViewMode: "edit" | "text" | "view" | "diff"
+  setViewMode(mode) {},     //   — MarkHippo's layouts, in the View menu on ⌘1 to ⌘4
+  getViewModes() {},        // optional: the layouts it has; without it, the first three
   setReadOnly(on) {},       // optional (1.0.0): the file became writable (Save As) or not
+  find(command) {},         // optional: "find" | "next" | "previous" | "replace", from the Edit menu;
+                            //   the viewer's own bar, options and all. Without it the items are grey
+  diskChanged(message) {},  // optional, with the next two: see "The file changing on disk"
+  checkMerge({ base, text }) {},       // → { ok, conflicts: [string] }; changes nothing
+  applyMerge({ rev, base, text }) {},  // → { ok }; merges into the text
 };
 window.dispatchEvent(new Event("hippoviewer-ready"));
 ```
@@ -122,7 +128,40 @@ viewer gets `readOnly: true` in `load`, the tab shows a padlock, the title says
 document is that copy and writable. MarkHippo opens a read-only file in its View
 layout and refuses edits; JsonHippo and YamlHippo ignore the flag, and the host's
 Save As rule still keeps the file safe. A viewer with `setViewMode` gets
-Editor and Preview / Text Only / Preview Only in the View menu (`documents.js`).
+Editor and Preview / Text Only / Preview Only (and Diff, if it lists it) in the View menu (`documents.js`).
+
+### The file changing on disk
+
+The host watches each open file (`disk-watch.js`: polled every second, and when the
+window or the tab comes to the front), compares its text with what it last read or
+wrote (ignoring a byte-order mark and CRLF), and owns Save. What the user is offered,
+and what is done to the text, is the viewer's: a banner, a merge it can vouch for, its
+Diff. ViewHippo has no merge logic. MarkHippo's own app speaks the same protocol
+through its bridge, with the same `disk-watch.js`; the two copies are kept alike.
+
+```
+hippoViewer.diskChanged({ rev, kind: "changed", base, text, mergeable, readOnly, ignored })
+hippoViewer.diskChanged({ rev, kind: "gone", base })     // deleted or moved, for 2 s
+hippoViewer.diskChanged({ rev, kind: "clear" })          // nothing to decide; nothing to undo
+viewHippoHost.diskResolved(rev, "reload" | "disk" | "merge" | "mine" | "ignore" | "same" | "undo")
+viewHippoHost.checkDisk()                                // the Sync button
+```
+
+- `rev` only grows; a lower one is stale. `base` is the saved text, `text` what is on
+  disk, both with LF ends. `mergeable` is false when either is not UTF-8, or the viewer
+  tidied the text as it loaded it. `ignored` marks one already ignored, sent again
+  after a page reload.
+- Every answer but `ignore` and `undo` makes the disk text of that `rev` the saved
+  text. `undo` puts the one before back, and the host sends the change again.
+- After Ignore the viewer enables **Sync**: `checkDisk()` re-reads the file and sends
+  whatever is true then, under a new `rev`.
+- Save looks at the file first. An unsettled (or ignored) change is asked about: Merge
+  (when `checkMerge` says so), Overwrite or Cancel, again if it changes meanwhile. A
+  gone file is just written, but counts as unsaved until then.
+- A tab whose file changed or went carries a mark. A viewer without `diskChanged` has
+  that and Save's question, and no banner.
+- Mac App Store: a file replaced by rename may fall outside the sandbox's grant. A
+  refused read retries once through the bookmark; a refused Save becomes Save As.
 
 ### Conversion (the host's algorithm)
 To convert the document in viewer S into format *t*, owned by viewer T, where S and
@@ -206,6 +245,7 @@ feature-detected; outside ViewHippo there is no bridge.
 | `openPluginsFolder()` | That folder, made if need be, in Finder or Explorer. |
 | `reload()` | The page again, handed back its document as it stands (MarkHippo's Reload plugins). |
 | `viewModeChanged(mode)` | (1.0.0) The page's layout changed from its own buttons; the View menu's radio items follow. |
+| `diskResolved(rev, how)`, `checkDisk()` | How a change on disk was settled; look again. See "The file changing on disk". |
 
 Each message is answered only for the viewer's own top-level page. `/@plugins/`
 serves only a plugin's kinds of file, from that viewer's folder (`policy.js`).

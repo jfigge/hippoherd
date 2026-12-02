@@ -330,13 +330,14 @@ describe("documents: read-only files, layouts, bookmarks and handed-over files",
     }
   });
 
-  test("the layouts are MarkHippo's ids, on Cmd/Ctrl+1, 2 and 3", () => {
+  test("the layouts are MarkHippo's ids, on Cmd/Ctrl+1 to 4", () => {
     assert.deepEqual(
       VIEW_MODES.map((m) => [m.id, m.accelerator]),
       [
         ["edit", "CmdOrCtrl+1"],
         ["text", "CmdOrCtrl+2"],
         ["view", "CmdOrCtrl+3"],
+        ["diff", "CmdOrCtrl+4"],
       ],
     );
     assert.ok(isViewMode("view"));
@@ -344,9 +345,10 @@ describe("documents: read-only files, layouts, bookmarks and handed-over files",
   });
 
   test("the View menu offers layouts only for a viewer that has them, the current one checked", () => {
-    assert.deepEqual(layoutMenuItems({ supported: false, current: "edit" }, () => {}), []);
+    assert.deepEqual(layoutMenuItems({ supported: [], current: "edit" }, () => {}), []);
+    assert.deepEqual(layoutMenuItems({ supported: null }, () => {}), []);
     const picked = [];
-    const items = layoutMenuItems({ supported: true, current: "text" }, (id) => picked.push(id));
+    const items = layoutMenuItems({ supported: documents.viewModesFrom(undefined), current: "text" }, (id) => picked.push(id));
     assert.equal(items.length, 4);
     assert.equal(items[3].type, "separator");
     assert.deepEqual(
@@ -359,6 +361,20 @@ describe("documents: read-only files, layouts, bookmarks and handed-over files",
     );
     items[2].click();
     assert.deepEqual(picked, ["view"]);
+    const all = layoutMenuItems({ supported: documents.viewModesFrom(["edit", "text", "view", "diff", "other"]), current: "diff" }, () => {});
+    assert.deepEqual(all.slice(0, -1).map((i) => [i.label, i.checked]).at(-1), ["Diff", true]);
+    assert.equal(all.length, 5);
+  });
+
+  test("Save's question about a file changed on disk: Merge only where it works, and Return never overwrites", () => {
+    const can = documents.saveQuestion("a.json", { ok: true });
+    assert.deepEqual(can.choices, ["merge", "overwrite", "cancel"]);
+    assert.equal(can.options.buttons[can.options.defaultId], "Merge");
+    const cannot = documents.saveQuestion("a.json", { ok: false, conflicts: ["$.a: changed both here and on disk", "b", "c", "d"] });
+    assert.deepEqual(cannot.options.buttons, ["Overwrite", "Cancel"]);
+    assert.equal(cannot.options.buttons[cannot.options.defaultId], "Cancel");
+    assert.equal(cannot.options.buttons[cannot.options.cancelId], "Cancel");
+    assert.match(cannot.options.detail, /\$\.a: changed both here and on disk; b; c; and 1 more/);
   });
 
   test("bookmarks: newest last, a file kept once, the oldest dropped past the limit", () => {
@@ -388,4 +404,22 @@ describe("documents: read-only files, layouts, bookmarks and handed-over files",
     assert.deepEqual(handedFiles(null), []);
     assert.deepEqual(handedFiles(undefined), []);
   });
+});
+
+test("the Edit menu has Find, Find Next, Find Previous and Replace, beside the system's own", () => {
+  for (const isMac of [true, false]) {
+    const got = [];
+    const { label, submenu } = documents.editMenu({ isMac }, (id) => got.push(id));
+    assert.equal(label, "Edit");
+    for (const role of ["undo", "redo", "cut", "copy", "paste", "selectAll"]) assert.ok(submenu.some((i) => i.role === role), role);
+    const items = submenu.filter((i) => i.click);
+    assert.deepEqual(items.map((i) => i.label), ["Find…", "Find Next", "Find Previous", "Replace…"]);
+    assert.deepEqual(
+      items.map((i) => i.accelerator),
+      isMac ? ["Cmd+F", "Cmd+G", "Shift+Cmd+G", "Alt+Cmd+F"] : ["Ctrl+F", "F3", "Shift+F3", "Ctrl+H"],
+    );
+    for (const item of items) item.click();
+    assert.deepEqual(got, ["find", "next", "previous", "replace"]);
+  }
+  assert.ok(documents.editMenu({ isMac: true, canFind: false }, () => {}).submenu.filter((i) => i.click).every((i) => i.enabled === false));
 });

@@ -148,11 +148,11 @@ const OS_META = {
 const repoUrl = (slug) => `https://github.com/${OWNER}/${slug}`;
 
 // A hippo's own repository: named after its slug, unless `repo` (see
-// content/hippos.mjs) says otherwise — ViewHippo lives in jfigge/hippoherd.
+// content/hippos.mjs) says otherwise — View Hippo lives in jfigge/hippoherd.
 const repoOf = (hippo) => hippo.repo || hippo.slug;
 
 // Where a hippo's page is on this site: /<slug>/, unless `page` (see
-// content/hippos.mjs) moves it because /<slug>/ is taken — JsonHippo's is the
+// content/hippos.mjs) moves it because /<slug>/ is taken — Json Hippo's is the
 // app itself. Every link to a hippo goes through here, so a moved page is
 // moved everywhere: the card, the nav, the footer, the 404 list, the sitemap
 // and the previous/next links.
@@ -182,7 +182,7 @@ const shipped = (hippo) =>
   hippo.status === "released" || hippo.status === "prerelease";
 
 // A hippo whose desktop build is a shared app (`desktopApp` in
-// content/hippos.mjs: ViewHippo) offers that app's downloads, from that app's
+// content/hippos.mjs: View Hippo) offers that app's downloads, from that app's
 // repository, whatever its own status says.
 const hasDownloads = (hippo) => shipped(hippo) || !!hippo.desktopApp;
 
@@ -208,7 +208,7 @@ const STATUS_LABEL = {
 function navDropdown(current) {
   const items = HERD.map((x) => {
     const here = x.slug === current ? ' aria-current="page"' : "";
-    return `        <a class="nav-dropdown-item" href="${pageUrl(x)}"${here}><img src="/marks/${x.slug}.svg" width="16" height="16" alt=""> ${h(x.navName || x.name)}</a>`;
+    return `        <a class="nav-dropdown-item" href="${pageUrl(x)}"${here}><img src="/marks/${x.slug}.svg" width="16" height="16" alt=""> ${h(x.name)}</a>`;
   }).join("\n");
 
   return `    <details class="nav-dropdown">
@@ -490,7 +490,7 @@ ${herdGrid()}
       <div class="feature-card">
         <div class="feature-icon">${icon("code")}</div>
         <h3>Open source, free forever</h3>
-        <p>Apache 2.0 across most of the herd, GPL 3.0 for JsonHippo, YamlHippo and MarkHippo, MPL 2.0 for Keep Hippo. Every line is on GitHub — read it, fork it, build it yourself if you'd rather not trust a binary.</p>
+        <p>Apache 2.0 across most of the herd, GPL 3.0 for Json Hippo, Yaml Hippo and Mark Hippo, MPL 2.0 for Keep Hippo. Every line is on GitHub — read it, fork it, build it yourself if you'd rather not trust a binary.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">${icon("monitor")}</div>

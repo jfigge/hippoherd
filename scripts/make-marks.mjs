@@ -18,7 +18,7 @@
  * with Hippo Herd. If not, see <https://www.gnu.org/licenses/>.
  */
 
-// Generate website/marks/*.svg (the hippos, and ViewHippo's) and
+// Generate website/marks/*.svg (the hippos, and View Hippo's) and
 // website/favicon.svg.
 //
 // The family mark is ONE piece of geometry — two ear circles, a head, a snout,
@@ -195,7 +195,7 @@ const HIPPOS = {
       `<path d="M184 350 L214 350 L214 314 L256 314 L256 350 L298 350 L298 314 L328 314" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`,
   },
   jsonhippo: {
-    name: "JsonHippo",
+    name: "Json Hippo",
     // Hue 276 — the midpoint of the 64-degree arc between Rest at 246 and
     // Maze at 310, the widest left once Scan took 94. See the same value, and
     // the same note, in content/hippos.mjs.
@@ -210,7 +210,7 @@ const HIPPOS = {
       `<path d="M222 302 C204 302 204 312 204 322 L204 328 C204 335 200 338 192 338 C200 338 204 341 204 348 L204 354 C204 364 204 374 222 374 M290 302 C308 302 308 312 308 322 L308 328 C308 335 312 338 320 338 C312 338 308 341 308 348 L308 354 C308 364 308 374 290 374" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`,
   },
   yamlhippo: {
-    name: "YamlHippo",
+    name: "Yaml Hippo",
     // Lemon yellow, hue 50 — see the same value, and the same note, in
     // content/hippos.mjs. White on yellow is pale, so the eyes and motif are
     // dark, as Chip's and Jump's eyes are.
@@ -225,8 +225,8 @@ const HIPPOS = {
       '<path d="M190 304 L282 304 M218 338 L228 338 M246 338 L322 338 M218 372 L228 372 M246 372 L300 372" fill="none" stroke="#1C1C1C" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>',
   },
   markhippo: {
-    name: "MarkHippo",
-    // Orange, hue 25.7 — the colour of MarkHippo's own logo and app. See
+    name: "Mark Hippo",
+    // Orange, hue 25.7 — the colour of Mark Hippo's own logo and app. See
     // the same value, and the same note, in content/hippos.mjs.
     color: "#E06000",
     eye: "#E06000",
@@ -285,9 +285,9 @@ function herdMark() {
   );
 }
 
-// ViewHippo, the herd's desktop app (electron/): the family hippo in glasses,
+// View Hippo, the herd's desktop app (electron/): the family hippo in glasses,
 // because it is the one that views, with three dots on its snout in the
-// colours of the viewers it hosts — JsonHippo, YamlHippo, MarkHippo — read
+// colours of the viewers it hosts — Json Hippo, Yaml Hippo, Mark Hippo — read
 // from HIPPOS so they stay in step. A muted indigo rather than a hue of its
 // own: it is the container, not another hippo on the wheel, and the three dots
 // are the colour. It started darker (#2B3050), and the tile all but vanished
@@ -305,7 +305,7 @@ function viewMark() {
     .map((slug, i) => `<circle cx="${198 + i * 58}" cy="334" r="19" fill="${HIPPOS[slug].color}"/>`)
     .join("");
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ViewHippo">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="View Hippo">' +
     `<rect width="512" height="512" rx="114" fill="${VIEW}"/>` +
     `<g fill="#FFFFFF">${BODY}</g>` +
     `<circle cx="201" cy="198" r="17" fill="${VIEW}"/>` +
