@@ -135,6 +135,8 @@ async function snapshot(host) {
         filePath: doc.filePath,
         suggestedName: doc.suggestedName,
         savedText: doc.savedText,
+        // What was on disk then: a change during the restart is one.
+        diskText: doc.watch.known,
         delivered: doc.delivered,
         text: typeof text.value === "string" ? text.value : null,
       };
@@ -189,6 +191,7 @@ async function restoreSession(host) {
       if (!doc || typeof d.text !== "string" || (!d.delivered && d.text === d.savedText)) return;
       await host.deliver(doc, d.text, path.basename(d.filePath || d.suggestedName), { saved: false });
       doc.savedText = d.savedText;
+      if (doc.filePath) doc.watch.attach(doc.filePath, typeof d.diskText === "string" ? d.diskText : d.savedText);
     }),
   );
   return docs[session.active] || null;

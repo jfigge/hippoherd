@@ -74,7 +74,20 @@ const {
   openFilters,
   renameFor,
 } = require("./router");
-const { isReadOnly, isViewMode, layoutMenuItems, rememberBookmark, parseBookmarks, handedFiles } = require("./documents");
+const {
+  isReadOnly,
+  isViewMode,
+  viewModesFrom,
+  layoutMenuItems,
+  editMenu,
+  diskMark,
+  DISK_NOTES,
+  saveQuestion,
+  rememberBookmark,
+  parseBookmarks,
+  handedFiles,
+} = require("./documents");
+const { DiskWatch } = require("./disk-watch");
 
 // `make desktop` runs this file straight from electron/ against the repo's
 // website/, so a viewer's `make site` shows up on reload without a package
@@ -157,11 +170,14 @@ const available = VIEWERS.filter((v) => fs.existsSync(path.join(WEB_DIR, v.id, "
  *   ready          resolves to the viewer's `formats` once window.hippoViewer
  *                  exists, or to null for a viewer that never publishes one
  *   about          the viewer offers hippoViewer.showAbout() (Help → About)
+ *   find           the viewer offers hippoViewer.find() (Edit → Find …)
  *   readOnly       its file cannot be written: the viewer is told (MarkHippo
  *                  opens it in View), its tab shows a lock, and Save is Save As
- *   viewModes      the viewer has layouts (hippoViewer.setViewMode: MarkHippo's
- *                  Edit, Text and View), offered in the View menu
+ *   viewModes      the layouts the viewer has (hippoViewer.setViewMode:
+ *                  MarkHippo's Edit, Text, View and Diff), for the View menu
  *   viewMode       the layout it shows, as it last said (host:view-mode)
+ *   watch          its file on disk, watched for changes (disk-watch.js)
+ *   saving         a save under way, or null
  *   stopAccess     Mac App Store: ends this document's security-scoped access
  */
 let frame = null;
@@ -404,7 +420,10 @@ function sendTabs() {
     tabs: frame.docs.map((d) => ({
       id: d.id,
       name: displayName(d),
-      tooltip: d.filePath ? (d.readOnly ? `${d.filePath} — read-only` : d.filePath) : `${displayName(d)} — not saved yet`,
+      tooltip: d.filePath
+        ? `${d.filePath}${d.readOnly ? " — read-only" : ""}${DISK_NOTES[diskMark(d.watch.pending)]}`
+        : `${displayName(d)} — not saved yet`,
+      disk: diskMark(d.watch.pending),
       dirty: d.dirty,
       readOnly: d.readOnly,
       viewer: byId(d.viewer).name,
@@ -479,6 +498,9 @@ function ensureFrame() {
     win.on(event, layout);
   }
   win.on("focus", refreshMenu);
+  win.on("focus", () => {
+    for (const doc of f.docs) doc.watch.check();
+  });
 
   // Closing the window closes every document in it, each asking first if it
   // has unsaved changes, and then quits the app. Cancelling any one keeps the
@@ -560,12 +582,16 @@ function trackReady(doc) {
     const offers = await contents
       .executeJavaScript(
         `(() => { const v = window.hippoViewer || {};
-          return { about: typeof v.showAbout === "function", layouts: typeof v.setViewMode === "function" && typeof v.getViewMode === "function" }; })()`,
+          return { about: typeof v.showAbout === "function",
+            find: typeof v.find === "function",
+            layouts: typeof v.setViewMode === "function" && typeof v.getViewMode === "function",
+            listed: typeof v.getViewModes === "function" ? [...v.getViewModes()] : undefined }; })()`,
       )
       .catch(() => ({}));
     doc.about = Boolean(offers.about);
-    doc.viewModes = Boolean(offers.layouts);
-    if (doc.viewModes) {
+    doc.find = Boolean(offers.find);
+    doc.viewModes = offers.layouts ? viewModesFrom(offers.listed) : [];
+    if (doc.viewModes.length) {
       const mode = await callViewer(doc, "getViewMode").catch(() => ({}));
       doc.viewMode = isViewMode(mode.value) ? mode.value : null;
     }
@@ -603,11 +629,15 @@ function createDoc(viewerId, { suggestedName } = {}) {
     ready: null,
     warned: false,
     about: false,
+    find: false,
     readOnly: false,
-    viewModes: false,
+    viewModes: [],
     viewMode: null,
+    watch: null,
+    saving: null,
     stopAccess: null,
   };
+  doc.watch = watchFor(doc);
   trackReady(doc);
 
   const contents = view.webContents;
@@ -638,6 +668,7 @@ function createDoc(viewerId, { suggestedName } = {}) {
 
 function destroyView(doc) {
   clearTimeout(doc.dirtyTimer);
+  doc.watch.detach();
   stopAccess(doc);
   if (!doc.view.webContents.isDestroyed()) doc.view.webContents.close();
 }
@@ -652,6 +683,7 @@ function activate(doc) {
   updateTitle();
   sendTabs();
   refreshMenu();
+  doc.watch.check();
 }
 
 /**
@@ -730,6 +762,8 @@ async function reloadViewer(doc) {
   const ready = trackReady(doc);
   doc.view.webContents.reloadIgnoringCache();
   if (keep && (await ready)) await deliver(doc, held.value, displayName(doc), { saved: false, readOnly: doc.readOnly });
+  // The new page has not been told of a change still to be settled.
+  doc.watch.resend();
 }
 
 /** Hand `text` to the viewer showing `doc` as its document. */
@@ -797,9 +831,9 @@ async function openPath(filePath) {
   }
 
   const access = startAccess(resolved);
-  let text;
+  let bytes;
   try {
-    text = await fs.promises.readFile(resolved, "utf8");
+    bytes = await fs.promises.readFile(resolved);
   } catch (err) {
     if (access) access();
     showError(`Couldn't read “${name}”.`, err.message);
@@ -820,7 +854,8 @@ async function openPath(filePath) {
   sendTabs();
   showWindow();
   app.addRecentDocument(resolved);
-  await deliver(doc, text, name, { saved: true, readOnly });
+  const delivered = await deliver(doc, bytes.toString("utf8"), name, { saved: true, readOnly });
+  if (delivered && frame && frame.docs.includes(doc)) doc.watch.attach(resolved, bytes);
   refreshMenu();
 }
 
@@ -835,19 +870,55 @@ async function openDialog() {
 
 // ── Save ─────────────────────────────────────────────────────────────────────
 
-async function save(doc, { as = false } = {}) {
-  if (!doc) return false;
-  const viewer = byId(doc.viewer);
+/** Resolves true once saved. A second ask while one is under way is that one. */
+function save(doc, options) {
+  if (!doc) return Promise.resolve(false);
+  doc.saving ??= saveNow(doc, options).finally(() => (doc.saving = null));
+  return doc.saving;
+}
 
+// The document's text, or null once the user has been told there is none.
+async function textToSave(doc) {
   const current = await callViewer(doc, "getText");
-  if (current.missing) {
-    explainMissingApi(doc);
-    return false;
+  if (typeof current.value === "string") return current.value;
+  if (current.missing) explainMissingApi(doc);
+  else showError(`${byId(doc.viewer).name} could not hand over the document.`, current.error || "");
+  return null;
+}
+
+// Save over the document's own file. If another program changed it and that
+// is not settled, the user is asked first — again, if it changes meanwhile —
+// and the text is taken after the last question.
+async function saveInPlace(doc) {
+  let overwrite = null; // the change the user chose to write over
+  for (;;) {
+    const change = await doc.watch.beforeSave();
+    const text = await textToSave(doc);
+    if (text === null) return false;
+    if (change && change.rev !== overwrite && change.text !== text) {
+      const checked = change.mergeable ? await callViewer(doc, "checkMerge", change) : {};
+      const { options, choices } = saveQuestion(displayName(doc), checked.value || { ok: false });
+      activate(doc);
+      showWindow();
+      const { response } = await dialog.showMessageBox(parentWindow(), options);
+      const choice = choices[response];
+      if (choice === "cancel") return false;
+      const now = await doc.watch.beforeSave();
+      if (!now || now.rev !== change.rev) continue;
+      if (choice === "merge") {
+        const merged = await callViewer(doc, "applyMerge", change);
+        if (merged.value && merged.value.ok) doc.watch.merged(change.rev);
+        continue;
+      }
+      overwrite = change.rev;
+      continue;
+    }
+    if (await doc.watch.save(text, change && change.rev, () => fs.promises.writeFile(doc.filePath, text, "utf8"))) return true;
   }
-  if (current.error) {
-    showError(`${viewer.name} could not hand over the document.`, current.error);
-    return false;
-  }
+}
+
+async function saveNow(doc, { as = false } = {}) {
+  const viewer = byId(doc.viewer);
 
   // A read-only file is never written over: Save asks where, as Save As does.
   let target = doc.filePath;
@@ -866,17 +937,29 @@ async function save(doc, { as = false } = {}) {
   }
 
   try {
-    await fs.promises.writeFile(target, current.value, "utf8");
+    if (!chosen && doc.watch.file === target) {
+      if (!(await saveInPlace(doc))) return false;
+    } else {
+      const text = await textToSave(doc);
+      if (text === null) return false;
+      const write = () => fs.promises.writeFile(target, text, "utf8");
+      // The file being replaced is this document's own: its watch is told.
+      await doc.watch.run(write);
+      if (target !== doc.filePath) {
+        stopAccess(doc);
+        doc.stopAccess = startAccess(target);
+      }
+      doc.filePath = target;
+      doc.savedText = text;
+      doc.watch.attach(target, text);
+    }
   } catch (err) {
+    // The sandbox no longer lets the file be written (it was replaced by
+    // another program, say): the user can choose it again.
+    if (MAS && !chosen && (err.code === "EPERM" || err.code === "EACCES")) return saveNow(doc, { as: true });
     showError(`Couldn't save “${path.basename(target)}”.`, err.message);
     return false;
   }
-  if (chosen && target !== doc.filePath) {
-    stopAccess(doc);
-    doc.stopAccess = startAccess(target);
-  }
-  doc.filePath = target;
-  doc.savedText = current.value;
   // It was just written, so it can be: a read-only document saved as a copy
   // becomes that copy, and can be edited.
   if (doc.readOnly) {
@@ -903,14 +986,17 @@ async function confirmClose(doc) {
     CLOSE_CHECK_TIMEOUT_MS,
     { error: "timeout" },
   );
-  if (typeof current.value !== "string" || current.value === doc.savedText) return true;
+  const gone = isGone(doc);
+  if (typeof current.value !== "string" || (current.value === doc.savedText && !gone)) return true;
 
   activate(doc);
   showWindow();
   const { response } = await dialog.showMessageBox(parentWindow(), {
     type: "warning",
-    message: `Do you want to save the changes you made to “${displayName(doc)}”?`,
-    detail: "Your changes will be lost if you don't save them.",
+    message: gone
+      ? `“${displayName(doc)}” was deleted or moved. Do you want to save it?`
+      : `Do you want to save the changes you made to “${displayName(doc)}”?`,
+    detail: gone ? "Its text will be lost if you don't: Save puts the file back." : "Your changes will be lost if you don't save them.",
     buttons: ["Save", "Cancel", "Don't Save"],
     defaultId: 0,
     cancelId: 1,
@@ -944,12 +1030,66 @@ async function checkDirty(doc) {
   if (doc.view.webContents.isDestroyed()) return;
   const current = await callViewer(doc, "getText").catch(() => ({}));
   if (typeof current.value !== "string") return;
-  const dirty = current.value !== doc.savedText;
+  const dirty = current.value !== doc.savedText || isGone(doc);
   if (dirty === doc.dirty) return;
   doc.dirty = dirty;
   sendTabs();
   if (doc === front()) updateTitle();
 }
+
+// ── The file changing on disk ────────────────────────────────────────────────
+// disk-watch.js finds it; the viewer says so to the user, and does what they
+// choose (hippoViewer.diskChanged, and back with viewHippoHost.diskResolved).
+// A viewer too old for that still has the mark on its tab, and Save's question.
+
+const isGone = (doc) => Boolean(doc.watch.pending && doc.watch.pending.kind === "gone");
+
+function watchFor(doc) {
+  return new DiskWatch({
+    getBase: () => doc.savedText,
+    setBase: (text) => (doc.savedText = text),
+    tell: (message) => {
+      callViewer(doc, "diskChanged", message).catch(() => {});
+    },
+    changed: () => {
+      sendTabs();
+      scheduleDirtyCheck(doc);
+    },
+    isReadOnly: async (file) => {
+      const readOnly = await isReadOnly(file);
+      if (readOnly !== doc.readOnly && doc.filePath === file) {
+        doc.readOnly = readOnly;
+        // Not while there are unsaved changes: a viewer may show a read-only
+        // document another way, and take the user from what they are doing.
+        if (!readOnly || !doc.dirty) callViewer(doc, "setReadOnly", readOnly).catch(() => {});
+        sendTabs();
+      }
+      return readOnly;
+    },
+    // Replaced by another program, a file may be out of the sandbox's reach
+    // until its bookmark is used again.
+    denied: () => {
+      if (!MAS || !doc.filePath) return false;
+      const access = startAccess(doc.filePath);
+      if (!access) return false;
+      stopAccess(doc);
+      doc.stopAccess = access;
+      return true;
+    },
+  });
+}
+
+ipcMain.on("host:disk-resolved", (event, { rev, how } = {}) => {
+  const doc = senderDoc(event);
+  if (!doc) return;
+  doc.watch.resolve(rev, how);
+  scheduleDirtyCheck(doc);
+});
+
+ipcMain.on("host:check-disk", (event) => {
+  const doc = senderDoc(event);
+  if (doc) doc.watch.check({ force: true });
+});
 
 // ── The viewers' bridge (host-preload.js) ────────────────────────────────────
 // Answered for the document whose page sent the message, and only when its
@@ -1154,7 +1294,7 @@ function setFullPath(on) {
 
 // ── The menu ─────────────────────────────────────────────────────────────────
 // Rebuilt whenever the document on screen changes, so Save and Convert
-// reflect it. Edit is roles, which is what makes ⌘C / ⌘V / ⌘Z work at all on
+// reflect it. Edit (documents.js) is mostly roles, which is what makes ⌘C / ⌘V / ⌘Z work at all on
 // macOS (there, the clipboard shortcuts are menu items); they act on the
 // focused document, which activate() gives the keyboard.
 
@@ -1170,10 +1310,18 @@ function cycleTab(step) {
 }
 
 async function setViewMode(doc, mode) {
-  if (!doc || !doc.viewModes) return;
+  if (!doc || !doc.viewModes.includes(mode)) return;
   const done = await callViewer(doc, "setViewMode", mode).catch(() => ({}));
   if (!done.error && !done.missing) doc.viewMode = mode;
   refreshMenu();
+}
+
+// Edit → Find and the rest: the viewer's own bar, in the document on screen.
+async function find(doc, command) {
+  if (!doc || !doc.find || doc.view.webContents.isDestroyed()) return;
+  // The strip may have the keyboard.
+  doc.view.webContents.focus();
+  await callViewer(doc, "find", command).catch(() => {});
 }
 
 function zoom(by) {
@@ -1248,7 +1396,7 @@ function buildMenu() {
     { type: "separator" },
   ];
   const view = [
-    ...layoutMenuItems({ supported: Boolean(doc && doc.viewModes), current: doc && doc.viewMode }, (mode) => setViewMode(front(), mode)),
+    ...layoutMenuItems({ supported: doc && doc.viewModes, current: doc && doc.viewMode }, (mode) => setViewMode(front(), mode)),
     { label: "Appearance", submenu: appearance },
     { type: "separator" },
     { label: "Open Documents in Tabs", type: "checkbox", checked: tabs, click: (item) => setTabs(item.checked) },
@@ -1283,7 +1431,7 @@ function buildMenu() {
   const template = [
     ...(isMac ? [{ role: "appMenu" }] : []),
     { label: "File", submenu: file },
-    { role: "editMenu" },
+    editMenu({ isMac, canFind: Boolean(doc && doc.find) }, (command) => find(front(), command)),
     { label: "View", submenu: view },
     windowMenu,
     {

@@ -54,9 +54,16 @@ contextBridge.exposeInMainWorld("viewHippoHost", {
   // hands the new page the document as it stands, unsaved changes and all;
   // a page reloading itself would come back empty.
   reload: () => ipcRenderer.send("host:reload"),
-  // The page's layout changed (MarkHippo's Edit, Text and View), so the View
+  // The page's layout changed (MarkHippo's Edit, Text, View and Diff), so the View
   // menu's radio items can follow it. Anything but a short string is dropped.
   viewModeChanged: (mode) => {
     if (isText(mode) && mode.length <= 16) ipcRenderer.send("host:view-mode", mode);
   },
+  // How a change on disk (hippoViewer.diskChanged's `rev`) was settled:
+  // "reload", "disk", "merge", "mine", "ignore", "same" or "undo".
+  diskResolved: (rev, how) => {
+    if (Number.isInteger(rev) && isText(how) && how.length <= 16) ipcRenderer.send("host:disk-resolved", { rev, how });
+  },
+  // Look at the file again: the Sync button, after a change was ignored.
+  checkDisk: () => ipcRenderer.send("host:check-disk"),
 });
