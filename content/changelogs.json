@@ -1,0 +1,676 @@
+{
+  "resthippo": {
+    "url": "https://resthippo.com/releases.html",
+    "releases": [
+      {
+        "version": "1.20.0",
+        "date": "2026-11-24",
+        "lines": [
+          "Docs: corrected the store status (both the Microsoft Store and the Mac App Store are shipping) and recorded why 1.19.0 was needed: a Microsoft Store package must be numbered above the published one.",
+          "Replace email for hippoherd.com",
+          "Added app store links",
+          "Bug fix",
+          "Added support for local commands",
+          "Added change log to web site"
+        ]
+      },
+      {
+        "version": "1.19.0",
+        "date": "2026-08-10",
+        "note": "The version jumps from 1.1.5 to 1.19.0 to pass the Microsoft Store's published 1.18.4.0 package, putting GitHub, the Mac App Store and the Microsoft Store on one ascending version line.",
+        "lines": [
+          "Redirected 'Other Hippos' to 'Visit the hippo herd'",
+          "Tinted the site purple"
+        ]
+      },
+      {
+        "version": "1.1.5",
+        "date": "2026-07-30",
+        "lines": [
+          "Added claude code link to website",
+          "Added 'Other Hippos' link",
+          "Updated build packages",
+          "Added language guard and alloed ESC to close variable editor",
+          "Various UI tweaks"
+        ]
+      },
+      {
+        "version": "1.1.4",
+        "date": "2026-07-15",
+        "lines": [
+          "Fixed the release workflow's Microsoft Store submit step, which now skips itself until the Store is configured instead of failing the run.",
+          "Hardening",
+          "Added support for capturing variable values in the timeline",
+          "Finished the rebrand to Rest Hippo in the icon build script, and committed two Prettier line reflows.",
+          "Harden IPC boundary: validate path-segment ids + cap import reads",
+          "Hardened encryption: the master password now derives its key with memory-hard scrypt, and a backup uses one key for all its secrets instead of one per secret, so export and import no longer freeze the UI. Existing secrets and backups stay readable.",
+          "Fixed a stray NUL byte in an IPC store test that made git treat the file as binary, replacing it with genuinely forbidden ids.",
+          "Added a test suite for the Settings window, until now the largest untested part of the UI.",
+          "Moved the save-coalescing loop and the response cache out of app.js into their own unit-tested modules, with no change in behaviour.",
+          "Adding support files for tracking",
+          "Save Point",
+          "Fixed e2e testing"
+        ]
+      },
+      {
+        "version": "1.1.3",
+        "date": "2026-07-14",
+        "note": "No changes of its own: a rebuild of v1.1.2.",
+        "lines": []
+      },
+      {
+        "version": "1.1.2",
+        "date": "2026-07-13",
+        "lines": [
+          "Rearranged profile logic",
+          "Send profile activation notification only on change",
+          "Added profile selector icon",
+          "Save Point",
+          "Implemented presence-based profile overrides",
+          "Request headers inherit the collection default",
+          "Collections-dialog smart Import bad-path fix",
+          "Secret pipeline: profile-override",
+          "File body: broken upload",
+          "credential safety on redirect + robustness + URL redaction",
+          "one-shot dialog resize lifecycle",
+          "Reduce unnecessary publication (debounce/guard broadcasts, writes & re-renders)",
+          "Dead & duplicated code sweep",
+          "OAuth: token-store cache key, dead field, refresh semantics",
+          "Project scaffold & build system",
+          "Addined UI test coverage",
+          "Addined UI test coverage #2",
+          "Updated and regenerated documentation",
+          "Updated variables documentation",
+          "Fixed delete collections focus bug"
+        ]
+      },
+      {
+        "version": "1.1.1",
+        "date": "2026-07-09",
+        "lines": [
+          "Enabled copy/select on variable editor preview value",
+          "Initiate drag-selection in unused space below text"
+        ]
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-07-08",
+        "lines": [
+          "Added a security policy: vulnerability reports go through GitHub's private vulnerability reporting, and it covers supported versions, how to report, and what response to expect.",
+          "Remove sponsorship from m MAS app",
+          "Added target for user-guide pdf",
+          "Consolidating imports and exports under collections dialog",
+          "Export tweak for resthippo format",
+          "Performance improvements #1",
+          "Performance improvements #2"
+        ]
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-07-06",
+        "lines": [
+          "Changed Hide headers to show headers",
+          "Corrected visual issue with script example",
+          "Consolidated variables, and removed the upper-case requirement for environment names.",
+          "Removed SignPath from the website's home page.",
+          "Review tweaks",
+          "Gated release version banner"
+        ]
+      }
+    ]
+  },
+  "chiphippo": {
+    "url": "https://chiphippo.com/releases.html",
+    "releases": [
+      {
+        "version": "1.5.8",
+        "date": "2026-11-30",
+        "lines": [
+          "Fixed net deletion from analyzer on board deletion"
+        ]
+      },
+      {
+        "version": "1.5.7",
+        "date": "2026-11-24",
+        "lines": [
+          "Fixed board dragging"
+        ]
+      },
+      {
+        "version": "1.5.6",
+        "date": "2026-11-15",
+        "lines": [
+          "Support for themed gallery images"
+        ]
+      },
+      {
+        "version": "1.5.5",
+        "date": "2026-11-15",
+        "lines": [
+          "Updated hipppoherd",
+          "UI tweaks",
+          "Phase 1 gallery (#13)",
+          "fixed build issues",
+          "Fixed the gallery thumbnail step failing the site deploy",
+          "Continuing with gallery updates",
+          "Added wrangler.toml for gallery work",
+          "Removed release flag",
+          "The gallery is now on for everyone",
+          "Browse the gallery from the Help menu",
+          "Share a desktop to the gallery from the Desktop menu",
+          "Exporting a desktop is now one Export submenu",
+          "Added a Gallery page to the user guide",
+          "The privacy statement now covers the gallery and sharing",
+          "See what became of your shares in Settings ▸ Gallery",
+          "Share to the gallery from the browser too",
+          "Standardized menus",
+          "Standardized all properties dialogs",
+          "Standardized all context menus",
+          "Standardized setting menus",
+          "Update pin-assignment look and feel",
+          "Toolbar labels",
+          "Quality review",
+          "Wire and Bus icons",
+          "Quality review #2",
+          "Quality review #3",
+          "Design reporting option for apple store requirements",
+          "Updated docs and images for 1.5.5 release"
+        ]
+      },
+      {
+        "version": "1.5.4",
+        "date": "2026-10-30",
+        "lines": [
+          "CPU performance optimizations - Part A - Credit to krangerich",
+          "CPU performance optimizations - Part B",
+          "CPU performance optimizations - Part C",
+          "CPU performance optimizations - Digitial engine complete",
+          "Merged Part A into spice engine (nominal change)",
+          "Wrapping up spice-engine review (no change)"
+        ]
+      },
+      {
+        "version": "1.5.3",
+        "date": "2026-10-29",
+        "lines": [
+          "Minified website for performance optimizations"
+        ]
+      },
+      {
+        "version": "1.5.2",
+        "date": "2026-10-28",
+        "lines": [
+          "Fixed browser variant issues",
+          "Quality and performance improvements",
+          "Quality and performance improvements #2"
+        ]
+      },
+      {
+        "version": "1.5.1",
+        "date": "2026-10-27",
+        "lines": [
+          "Web distribution at chiphippo.com/app",
+          "Removed web app system menu",
+          "Added a multimeter",
+          "multimeter patch",
+          "Major performance and code improvement",
+          "Major performance and code improvement, part 2"
+        ]
+      },
+      {
+        "version": "1.5.0",
+        "date": "2026-10-23",
+        "lines": [
+          "Linux release (#9)",
+          "Added A/C support * Added bridge rectifier * Added a/c signal generators * Added transformers",
+          "Fixed component drawer staying under user when opened",
+          "Added Diode type selections",
+          "Fixed spice-lite bugs",
+          "Fixed wire routed mode bug (credit to rjshaydon for reporting the bug)",
+          "Add support for only routing a selection of wires",
+          "Fixed the CD4528B pdf document download",
+          "General bug fixes",
+          "General performance improvements",
+          "Added data bus signals for pushing 8-bit togglable values at run time",
+          "Added Constant Voltage (CV) and Constant Power (CP) to the electronic load",
+          "Code review",
+          "Quality checks and performance updates",
+          "Added LM339",
+          "Release review #2",
+          "Updated logic analyzer to perform better and track results more accurately",
+          "release quality #3"
+        ]
+      },
+      {
+        "version": "1.4.5",
+        "date": "2026-10-19",
+        "lines": [
+          "Added veroboard",
+          "Fixed builds lint issue and removed accidentally committed tutorial work"
+        ]
+      },
+      {
+        "version": "1.4.4",
+        "date": "2026-10-19",
+        "lines": [
+          "Added 2 switches that cross the trench 1-push switch DPDT, 2-Tactile 6mm",
+          "Add release notes page, updated on every make release"
+        ]
+      },
+      {
+        "version": "1.4.3",
+        "date": "2026-10-14",
+        "lines": [
+          "Smoother editing on busy desks: much faster drags, repeated notifications merged, and Space runs the circuit with a wire tool armed.",
+          "Added the 74LS92, custom clock rates, and a Timing or Transitions axis for the logic analyzer.",
+          "A new selection and drag model, the real 10-pin 7-segment display, bendable TO-92 legs, and rotation for every component.",
+          "Fixes from a whole-codebase bug review, and a what's-new banner for people upgrading."
+        ]
+      },
+      {
+        "version": "1.4.2",
+        "date": "2026-10-13",
+        "lines": [
+          "Fixed LEDs on a PWM clock lagging behind a thrown switch (reported by minecon1776)."
+        ]
+      },
+      {
+        "version": "1.4.1",
+        "date": "2026-10-13",
+        "lines": [
+          "Spice Lite: amplitude and offset for clock waves, truer 74LS inputs and outputs, and more areas graded against ngspice.",
+          "Spice Lite: switch contact bounce, and LEDs that show a PWM signal's average brightness.",
+          "Added a speaker that plays the tone across it under Spice Lite, with a 555 example."
+        ]
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-10-12",
+        "lines": [
+          "Added Spice Lite, a second simulation engine that works in voltages and currents: real LEDs, chip limits and brown smoke.",
+          "Spice Lite graded against ngspice: exact RC and inductor networks, datasheet diode and LED curves, and transistor grades.",
+          "Transistor part numbers with preset figures, the split power-rail strip, and better value fields.",
+          "Updated the user guide and its PDF.",
+          "Spice Lite: CMOS outputs follow their datasheet's current curve.",
+          "Spice Lite fixes for inductors, RC timing and the CD4000 timers.",
+          "Updated the user guide and its PDF.",
+          "Added the bench parts (LM358, ULN2003A, optocouplers, voltage regulators, relay, electronic load) and triangle, sawtooth and sine clock waves.",
+          "Spice Lite runs several times faster.",
+          "Clocks can be a PWM signal with a set pulse width, or a trapezoid wave under Spice Lite.",
+          "500 Hz and 1 kHz clocks are back, with fixes to the memory inspector, the updater, paste and the schematic.",
+          "Added the CPU monitor for the W65C02 and Z80A, and \"Hello World\" example computers for both.",
+          "CPU monitor: breakpoints saved with the project, and CPU core fixes.",
+          "CPU monitor: Pause, Step Over, Go to, the stack, a breakpoint list and editable registers.",
+          "Release checks: RC and LC example circuits, and fixes to the updater, project tabs and CPU monitor.",
+          "Release checks: updater and simulation fixes.",
+          "Release checks: fixes to chip seating, ROM loading, the 3D view and opening projects.",
+          "Website: new hero shots for the latest features.",
+          "Updated the user guide, including auto-routing every wire."
+        ]
+      },
+      {
+        "version": "1.3.0",
+        "date": "2026-10-06",
+        "lines": [
+          "Website: names the CD4000 CMOS family beside 74xx.",
+          "Added the 3D view of the desk.",
+          "Wide (600-mil) chips seat at their real width.",
+          "Added the custom chip designer: describe a chip in Verilog, place it, and debug it while the circuit runs.",
+          "Website: three new hero shots and feature cards.",
+          "More Verilog for custom chips: inout ports, memories, loops and signed arithmetic.",
+          "Pre-release fixes to the chip designer, its debugger and project tabs.",
+          "Updated the user guide PDF."
+        ]
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-10-04",
+        "lines": [
+          "Added the CD4000 CMOS family, the 555 timer and a potentiometer.",
+          "Added capacitors, diodes, inductors and transistors.",
+          "Typed component values with pick lists, three more CD4000 parts, and a datasheet review of the whole family.",
+          "Renamed the CD4511B's pin 5 to LE/STROBE, as its datasheet does."
+        ]
+      },
+      {
+        "version": "1.1.2",
+        "date": "2026-09-30",
+        "lines": [
+          "Relicensed from Apache-2.0 to GPL-3.0-or-later, with an exception that keeps generated board code free to use.",
+          "Updated the App Store listing for Serial I/O, auto-routing and the GPL.",
+          "Website: linked the new supported-chips page.",
+          "Website: added the supported-chips page, generated from the parts catalog.",
+          "Documented the serial-port entitlement for App Store review.",
+          "Added export to a KiCad schematic and to Digital (.dig).",
+          "Fixes from a whole-project review: the 74LS181's functions, closing the window, corrupt projects, Z80 interrupts and undo during drags.",
+          "Moved the CI actions to Node 24."
+        ]
+      },
+      {
+        "version": "1.1.1",
+        "date": "2026-09-28",
+        "lines": [
+          "Fixed the Linux build.",
+          "Fixed the Mac App Store build."
+        ]
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-09-28",
+        "lines": [
+          "A better schematic view layout, with zoom.",
+          "Added auto-routing: redraw every wire as a board-aligned run around the parts.",
+          "Added external signals: on-screen inputs you plant on the board with a flag.",
+          "Build fixes.",
+          "Fixed a dragged wire end landing on a hole out of reach.",
+          "Several external signals, each with its own id.",
+          "The desk's scroll lock is saved in the project file.",
+          "Added icons to the component tray.",
+          "Tray icons match the app icon's colour.",
+          "Added a setting to auto-close component tray folders.",
+          "Auto-routing asks before it starts.",
+          "Each clock can be paused and resumed on its own.",
+          "Added Serial I/O: a running circuit talks to a real Arduino-class board over USB. The AI builder was hardened too.",
+          "Serial I/O: reworked viewing and saving the generated board code.",
+          "Serial I/O: the wire protocol documented in the user guide, with conformance tests.",
+          "Updated the example serial sketch.",
+          "Serial I/O review fixes; each platform's build ships only its own serial-port binaries.",
+          "Website: updated the feature list."
+        ]
+      },
+      {
+        "version": "1.0.2",
+        "date": "2026-08-21",
+        "lines": [
+          "Release builds upload to the Mac App Store automatically.",
+          "Website: added the Mac App Store link.",
+          "LED bulbs are drawn centred on their legs.",
+          "R turns a breadboard strip while you place it.",
+          "Resistor arrays can be turned end for end.",
+          "DIP switches show their ON label.",
+          "Code quality: the desk controller split into smaller pieces.",
+          "Wire waypoints are hidden while the circuit runs."
+        ]
+      },
+      {
+        "version": "1.0.1",
+        "date": "2026-08-12",
+        "lines": [
+          "Submitted to the Mac App Store.",
+          "Website: \"Other Hippos\" became \"Visit the hippo herd\".",
+          "Fixed a website test that broke the build.",
+          "Updated the README.",
+          "Updated the README.",
+          "Updated the roadmap.",
+          "Addressed the Mac App Store review's concerns.",
+          "Website: added a feature request link.",
+          "Website: added a feedback link to the navigation bar.",
+          "Release and App Store publishing notes for 1.0.1."
+        ]
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-08-04",
+        "lines": [
+          "Prepared the Mac App Store build: sandbox-safe file access and the publishing checklist.",
+          "Added the 65xx example computers, with their ROM images.",
+          "Added the Z80A CPU and reorganised the processor parts.",
+          "Website: updated the hero breadboard.",
+          "The Properties dialog lists a chip's live warnings.",
+          "Added AI desk review: ask the AI to check a circuit you built by hand.",
+          "Website: refreshed the hero breadboard.",
+          "AI-built circuits use both power rails, short power wires and a single rail-to-rail link.",
+          "Website: the hero shows several breadboards.",
+          "Project files carry memory chip contents, so one file holds the whole design.",
+          "Cmd/Ctrl-click adds a part or wire to the selection, or takes it out.",
+          "Clocks can run at 100 Hz.",
+          "A multi-part selection drags as one unit.",
+          "Updated the user guide and keyboard shortcuts.",
+          "Code review fixes for the website's downloads, version history and release signing."
+        ]
+      }
+    ]
+  },
+  "jumphippo": {
+    "url": "https://jumphippo.com/releases.html",
+    "releases": [
+      {
+        "version": "0.10.0",
+        "date": "2026-07-23",
+        "lines": [
+          "Added console support",
+          "Console groups",
+          "Console monitoring",
+          "Added 'Other Hippos' link"
+        ]
+      }
+    ]
+  },
+  "viewhippo": {
+    "url": "https://github.com/jfigge/hippoherd/blob/HEAD/electron/CHANGELOG.md",
+    "releases": [
+      {
+        "version": "1.1.0",
+        "date": "2026-12-02",
+        "lines": [
+          "A file changed outside the app is noticed: its tab says so, and the viewer can reload it or merge the changes; version 1.1.0",
+          "Find and replace in Json Hippo, Yaml Hippo and Mark Hippo",
+          "Names are two words wherever they are shown: View Hippo, Json Hippo, Yaml Hippo and Mark Hippo"
+        ]
+      },
+      {
+        "version": "1.0.1",
+        "date": "2026-12-01",
+        "lines": [
+          "A file opened while ViewHippo is running is no longer lost when macOS starts a second copy; version 1.0.1"
+        ]
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-30",
+        "lines": [
+          "Version 1.0.0, this changelog, and STORE-PUBLISHING.md",
+          "Read-only files, MarkHippo's layouts in the View menu, Mac App Store readiness"
+        ]
+      }
+    ]
+  },
+  "jsonhippo": {
+    "url": "https://github.com/jfigge/jsonhippo/blob/HEAD/CHANGELOG.md",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "date": "2026-11-30",
+        "lines": [
+          "Version 1.0.0, and this changelog",
+          "Open on the tab last used; CI workflow; the schema's YAML option in the user guide",
+          "Schema tab writes the schema as JSON or YAML",
+          "ViewHippo host chrome, About, change notices; Copy as YAML",
+          "Integrated with ViewHippo",
+          "Support me",
+          "Website updates",
+          "Moved the schema option to its own tab",
+          "Added comparison",
+          "Publish the app to hippoherd.com/jsonhippo; park the product page",
+          "UI tweaks",
+          "Initial commit for JsonHippo"
+        ]
+      }
+    ]
+  },
+  "yamlhippo": {
+    "url": "https://github.com/jfigge/yamlhippo/blob/HEAD/CHANGELOG.md",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "date": "2026-11-30",
+        "lines": [
+          "Version 1.0.0, and this changelog",
+          "Open on the tab last used",
+          "Test theme.js: the saved theme and ViewHippo's host chrome",
+          "ViewHippo host chrome, About and change notices",
+          "Added CI",
+          "Added the features dir",
+          "Implementation of YamlHippo, a complementary app to JsonHippo",
+          "YamlHippo: a YAML viewer that tells you exactly where it broke"
+        ]
+      }
+    ]
+  },
+  "markhippo": {
+    "url": "https://github.com/jfigge/markhippo/blob/HEAD/CHANGELOG.md",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "date": "2026-11-30",
+        "lines": [
+          "Version 1.0.0, and this changelog",
+          "Edit, Text and View layouts; read-only documents open in View",
+          "Merge pull request #1: the plugin guide for ViewHippo",
+          "ViewHippo integration: window.hippoViewer, host chrome, change notices",
+          "Plugin guide: installing plugins in ViewHippo",
+          "Bug fixes in the desktop app",
+          "Phase 8: the desktop app, and its release workflow",
+          "Phase 7: images and export",
+          "Phase 6: extensions (tables, footnotes, task lists, math, Mermaid)",
+          "Phase 5: navigation (outline, minimap, synced scroll)",
+          "Phase 4: suggestions as you type",
+          "Phase 3: syntax highlighting in the editor",
+          "Phase 2: the parser, renderer and split-pane editor"
+        ]
+      }
+    ]
+  },
+  "rollhippo": {
+    "url": "https://github.com/jfigge/rollhippo/blob/HEAD/CHANGELOG.md",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "date": "2026-08-30",
+        "lines": [
+          "Close protection for card decks",
+          "Haptic feedback, and a setting to keep the cards still when the phone moves",
+          "A tutorial, page by page, over the screens it explains",
+          "Profiles: save a tray, share it, and open one shared with you",
+          "Cards: a deck dealt to the table beside the dice, with its own card back",
+          "Freeze a die between rolls, and give dice in a group their roles",
+          "Pick several dice at once from a redesigned picker; + adds dice at the end of the line",
+          "Turn a die to read it, and an app menu with sharing",
+          "A 3D dice tray: shake the phone to roll"
+        ]
+      }
+    ]
+  },
+  "duelhippo": {
+    "url": "https://github.com/jfigge/duelhippo/blob/HEAD/CHANGELOG.md",
+    "releases": [
+      {
+        "version": "1.0.1",
+        "date": "2026-12-02",
+        "lines": [
+          "App Store screenshots, and `make store-shots` to retake them",
+          "On a phone, the team scores and the Classic strip map no longer sit under the buttons",
+          "`make ios-upload` uses the herd's App Store Connect key when release.env names none"
+        ]
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-12-01",
+        "lines": [
+          "Store listing: Capture the Flag, quick chat and Flight assist",
+          "Add quick chat",
+          "Add Flight assist keyboard setting",
+          "Add Capture the flag free-for-all mode",
+          "Rename flag mode to Base Raid",
+          "App Store listing, this changelog; store builds always find the match server and the herd's API key",
+          "Mac App Store build: a sandboxed universal .pkg, with no updater or sponsor link",
+          "Added a privacy policy linked from the About card and a rude-initials blocklist for the one-player scoreboard.",
+          "Steer by tilting the phone, as an option to the touch stick"
+        ]
+      }
+    ]
+  },
+  "putthippo": {
+    "url": "https://github.com/jfigge/putthippo/blob/HEAD/CHANGELOG.md",
+    "releases": [
+      {
+        "version": "1.1.0",
+        "date": "2026-12-04",
+        "lines": [
+          "Multi-player: Invite friends sends the room code, with a link that opens on joining it",
+          "Rails: a ball meets them flat where one square's runs into the next",
+          "DESIGN.md and CLAUDE.md: the second generator and what it brings",
+          "`tools/codes.mjs` and OBSTACLE-CODES.md: Free play codes that show each obstacle",
+          "Desktop app: an Edit menu, so copy and paste work in text boxes",
+          "Course code box: a pasted code is found in whatever came with it; a bad one is flagged",
+          "Sliding gates: 70-100% long on new courses",
+          "Windmills: big tapered sails on every course",
+          "Flagstick: solid on new courses, taken out while the ball lies on the cup's square",
+          "Rollers and mogul fields: bumpy felt the ball can settle in or hop off (new courses)",
+          "Spinners: a ball stopped within reach stays in play; new courses' blades 60-100% long",
+          "Into the water with a plop, not a splash",
+          "The cup is a real hole the ball drops into",
+          "Door arches: the felt runs into the doorway, no more flicker",
+          "Sand and water textures",
+          "Water: varied sizes, against a rail, and a fast ball skims across",
+          "Lighthouse: in at the door, out of the lamp the way it pointed as the ball went in",
+          "Barns: a faint glow round the doors that lead on",
+          "Pirate ship flag: black fires onwards, red back at you, hoisted and changed as it goes",
+          "Jumps: a kicker over a chasm; too soft drops in, too hard flies the far rail",
+          "Shared Free play rounds carry their generator (sF00DCAFEg2); room protocol 3",
+          "A second generator for day #17 and week #3 on: new obstacles behind gen >= 2, older courses unchanged",
+          "Store notes: 1.0.2 released, listing corrected for it"
+        ]
+      },
+      {
+        "version": "1.0.2",
+        "date": "2026-12-03",
+        "lines": [
+          "Short challenge links: a shared round waits on the match server for three days, so the link stays short enough to tap"
+        ]
+      },
+      {
+        "version": "1.0.1",
+        "date": "2026-12-02",
+        "lines": [
+          "Ready for the App Store: store builds and listing"
+        ]
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-12-01",
+        "lines": [
+          "Match the iOS project's Capacitor pin to the lockfile (8.6.3)",
+          "`make ios` on a phone says whether the build, the install or the launch failed",
+          "A weekly tour left part way picks up later that week; aim down the sights; what's in the way fades",
+          "The Mac app, built for the Mac App Store"
+        ]
+      }
+    ]
+  },
+  "mindhippo": {
+    "url": "https://github.com/jfigge/mindhippo/blob/HEAD/CHANGELOG.md",
+    "releases": []
+  },
+  "mazehippo": {
+    "url": "https://github.com/jfigge/mazehippo/blob/HEAD/CHANGELOG.md",
+    "releases": []
+  },
+  "scanhippo": {
+    "url": "https://github.com/jfigge/scanhippo/blob/HEAD/CHANGELOG.md",
+    "releases": []
+  },
+  "keephippo": {
+    "url": "https://keephippo.com/releases.html",
+    "releases": [
+      {
+        "version": "0.4.0",
+        "date": "2026-07-06",
+        "lines": [
+          "Releases are built and published by GoReleaser on a tag: binaries for six platforms, archives and checksums, and the Downloads page follows",
+          "macOS binaries are signed with the herd's Developer ID, and a Homebrew cask is published: brew install jfigge/tap/keephippo"
+        ]
+      }
+    ]
+  }
+}

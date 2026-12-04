@@ -2,15 +2,19 @@ name: Deploy Website
 
 # Builds hippoherd.com and publishes it to GitHub Pages.
 #
-# Two generators run here, in this order, and both matter:
+# Three generators run here, in this order, and all of them matter:
 #
 #   scripts/build-versions.mjs  reads the GitHub Releases API for all seven hippo
 #                               repositories and writes website/versions.json,
 #                               which is what puts a real installer behind the
 #                               "Download for your machine" button.
-#   scripts/build-site.mjs      turns content/hippos.mjs into the eight pages.
+#   scripts/build-changelogs.mjs reads every hippo's changelog from its own
+#                               repository into content/changelogs.json.
+#   scripts/build-site.mjs      turns content/hippos.mjs into the pages, and
+#                               fills the changelog and previous/next slots
+#                               on the pages the hippos bring with them.
 #
-# Both outputs are also committed, so a checkout serves without a build step —
+# All three outputs are also committed, so a checkout serves without a build step —
 # but they are regenerated here regardless, because a herd page whose version
 # numbers are whatever they were at the last hand-run is exactly the kind of
 # quiet staleness this repository exists to avoid. Rest Hippo ships often; the
@@ -66,6 +70,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/build-versions.mjs --out website/versions.json
+
+      # Every hippo's changelog, read from its own repository (CHANGELOG.md,
+      # or release-notes.json for the hippos with a domain of their own) into
+      # content/changelogs.json, which the pages' "What's changed" sections
+      # are drawn from. A repository with no changelog yet answers 404, which
+      # reads as "no release yet" rather than as a failure.
+      - name: Read every hippo's changelog
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/build-changelogs.mjs
 
       - name: Generate the pages
         run: node scripts/build-site.mjs

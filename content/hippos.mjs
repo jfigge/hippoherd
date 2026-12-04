@@ -47,7 +47,10 @@
 //                       in from that repository. The generator skips only the
 //                       WRITE — the card on the index, the nav dropdown, the
 //                       footer, the 404 list, the sitemap and the neighbours'
-//                       previous/next links still come from this entry. Roll
+//                       previous/next links still come from this entry, and
+//                       the generator fills the page's changelog and
+//                       previous/next slots (<!-- herd:changelog -->,
+//                       <!-- herd:nav -->; see the README). Roll
 //                       Hippo is the one: it has no site of its own, so
 //                       hippoherd.com/rollhippo IS its site, guide and all.
 //                       Do not set this and expect `node scripts/build-site.mjs`
@@ -106,6 +109,15 @@
 //                       jfigge/hippoherd, so its source, README and release
 //                       links go there rather than to a jfigge/viewhippo that
 //                       does not exist.
+//
+//   changelog: "…"      Where its release history lives, as a path in its
+//                       repository. Without it, CHANGELOG.md. A path ending in
+//                       .json is the release-notes.json the hippos with their own
+//                       domain keep (Rest Hippo's build-release-notes.mjs); any
+//                       other path is a CHANGELOG.md in the herd's format
+//                       (scripts/changelog.sh). scripts/build-changelogs.mjs
+//                       reads it into content/changelogs.json, and the page's
+//                       "What's changed" section is drawn from that.
 //
 //   dlNote: "…"         A paragraph under the download grid, for what a visitor
 //                       should know before installing — View Hippo's says which
@@ -167,6 +179,7 @@ export const HERD = [
     color: "#6C5CE7",
     tagline: "REST API client",
     domain: "resthippo.com",
+    changelog: "website/release-notes.json",
     docs: "https://resthippo.com/docs/",
     stack: "Electron · Vanilla JS",
     license: "Apache-2.0",
@@ -219,6 +232,7 @@ export const HERD = [
     color: "#2F855A",
     tagline: "TTL breadboard simulator",
     domain: "chiphippo.com",
+    changelog: "website/release-notes.json",
     docs: "https://chiphippo.com/docs/",
     stack: "Electron · Vanilla JS",
     license: "Apache-2.0",
@@ -271,6 +285,7 @@ export const HERD = [
     color: "#4785F0",
     tagline: "On-demand SSH tunnels",
     domain: "jumphippo.com",
+    changelog: "website/release-notes.json",
     docs: "https://jumphippo.com/docs/",
     stack: "Electron · Vanilla JS",
     license: "Apache-2.0",
@@ -331,6 +346,7 @@ export const HERD = [
     // repository's Releases, as Json Hippo's and Yaml Hippo's pages do.
     repo: "hippoherd",
     desktopApp: VIEWHIPPO,
+    changelog: "electron/CHANGELOG.md",
     domain: null,
     docs: null,
     stack: "Electron · Vanilla JS",
@@ -1154,6 +1170,7 @@ export const HERD = [
     color: "#F5A623",
     tagline: "Vault-compatible secrets manager",
     domain: "keephippo.com",
+    changelog: "website/release-notes.json",
     docs: "https://keephippo.com/docs/",
     stack: "Go · single binary",
     license: "MPL-2.0",
