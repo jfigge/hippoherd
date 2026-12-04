@@ -19,6 +19,7 @@ get nothing".
 | Duel Hippo | Biplane dogfighter in 3D, alone or up to nine players online — played here, and on the desktop | [hippoherd.com/duelhippo](https://hippoherd.com/duelhippo/) (the game) | [jfigge/duelhippo](https://github.com/jfigge/duelhippo) |
 | Mind Hippo | ML runtime written from scratch in Go | — | [jfigge/mindhippo](https://github.com/jfigge/mindhippo) |
 | Roll Hippo | Shake-to-roll dice tray ([App Store](https://apps.apple.com/us/app/roll-hippo/id6798933169); Android to come) | — | [jfigge/rollhippo](https://github.com/jfigge/rollhippo) |
+| Down Hippo | Locks your iPhone's apps on a schedule, with friends as keyholders (iOS; in development) | [downhippo.com](https://downhippo.com) | private for now |
 | Json Hippo | JSON viewer with pinpoint errors — runs here, and on the desktop | [hippoherd.com/jsonhippo](https://hippoherd.com/jsonhippo/) (the app) | [jfigge/jsonhippo](https://github.com/jfigge/jsonhippo) |
 
 ## What the site does
@@ -44,7 +45,9 @@ strip stays hidden rather than lying.
 ```
 content/hippos.mjs         Every user-visible word about every hippo
 scripts/build-site.mjs     → website/*.html   (8 pages)
-scripts/build-versions.mjs → website/versions.json  (all seven repos' releases)
+scripts/build-versions.mjs → website/versions.json  (every repo's latest release)
+scripts/build-changelogs.mjs → content/changelogs.json (every repo's changelog)
+scripts/changelog.sh       The herd's CHANGELOG.md stamper, copied into each repo
 scripts/make-marks.mjs     → website/marks/*.svg + favicon.svg
 website/                   The site itself — committed, and served as-is
 website/rollhippo/         NOT generated — Roll Hippo's own site, copied in
@@ -90,12 +93,20 @@ get here. Those files are written in
 [jfigge/mazehippo](https://github.com/jfigge/mazehippo) under `website/`, and
 land here by running `make site` in *that* repository.
 
-`content/hippos.mjs` marks both `externalSite: true`, and the only thing the
-flag does is stop `build-site.mjs` writing that one `index.html`. Everything
-else still comes from the entry: the card on the index, the nav dropdown, the
-footer, the 404 list, the sitemap, and its neighbours' previous/next links. So
-edit its prose here and the *card* changes; the page itself does not, because
-the page is not ours.
+`content/hippos.mjs` marks both `externalSite: true`, and the flag stops
+`build-site.mjs` writing that one `index.html`. Everything else still comes
+from the entry: the card on the index, the nav dropdown, the footer, the 404
+list, the sitemap, and its neighbours' previous/next links. So edit its prose
+here and the *card* changes; the page itself does not, because the page is not
+ours.
+
+Two blocks on it are ours, though: its changelog and its previous/next strip,
+which every other hippo page ends with. The page marks where they go with
+`<!-- herd:changelog --><!-- /herd:changelog -->` and
+`<!-- herd:nav --><!-- /herd:nav -->`, and `build-site.mjs` fills them on every
+build (a page without the markers gets both just above its `<footer>`). CI
+builds before every deploy, so a fresh `make site` copy is filled before it
+goes live.
 
 Two rules follow. Do not hand-edit `website/rollhippo/` or
 `website/mazehippo/` here either — the next `make site` in the owning repo
@@ -160,11 +171,42 @@ supported for a hippo that is a web page and nothing else.)
 4. Add it to `HIPPOS` in `website/herd.js` — `desktop: false` for a phone app,
    which is what stops the page offering a desktop installer for it.
 5. Add its hostname to `ALLOWED` in `website/preview.js` if it has a site.
-6. Run all three generators.
+6. Give its repository a `CHANGELOG.md` and `scripts/changelog.sh` (below), or
+   set `changelog` in its entry to where its history is kept instead.
+7. Run the generators.
 
 The nav dropdown, the footer, the sitemap, the 404 page, the previous/next
 links and the index grid all come from that list, so none of them needs
 touching.
+
+## Changelogs
+
+Every hippo page has a "What's changed" section: each release from 1.0.0 on,
+newest first, one line per change (a hippo short of 1.0.0 shows its newest
+release; one that has never released says so). The history is the hippo's own,
+read from its repository by `scripts/build-changelogs.mjs` on every deploy, so
+a release shows up here by the next daily run without a commit here.
+
+Each project writes its history when it releases, in one of two forms:
+
+- **`CHANGELOG.md`**, in most of the herd. A line goes under `## Unreleased` in
+  the commit that makes the change, one line per entry. The project's
+  `make release VERSION=x.y.z` runs `scripts/changelog.sh release`, which turns
+  Unreleased into `## x.y.z — <date>` in the release commit. The script lives
+  here and is copied byte for byte into each repository. It rejects an entry
+  that wraps onto a second line, an empty Unreleased, or a version that is
+  already there.
+- **`website/release-notes.json`**, in the hippos with a domain of their own
+  (Rest, Chip, Jump, Keep). Their `make release` adds the release from
+  `git log` with `build-release-notes.mjs --add`, which also renders the
+  domain's `releases.html`. Their "What's changed" links there.
+
+```sh
+# Preview changelogs that are not pushed yet, from checkouts on disk
+node scripts/build-changelogs.mjs --local .. --local ~/src/go/projects --local ~/src/dart/projects
+```
+
+View Hippo's is `electron/CHANGELOG.md`, in this repository (below).
 
 ## The desktop app: View Hippo
 
@@ -189,11 +231,13 @@ make desktop-pack  # unsigned .app for this machine
 make dist-mac      # signed, notarized .dmg (RELEASE_ENV=../resthippo/release.env)
 make dist-mas      # Mac App Store .pkg (needs electron/packaging/embedded.provisionprofile)
 make mas-dev       # sandboxed build to try locally (development.provisionprofile)
+make release VERSION=x.y.z  # changelog, version, commit, push: release.yml publishes
 ```
 
-Releases are `.github/workflows/release.yml`. Bump `version` in
-`electron/package.json` and push to publish the DMG/Windows/Linux installers to
-this repo's GitHub Releases. The Mac App Store package is built alongside once
+Releases are `.github/workflows/release.yml`. `make release VERSION=x.y.z`
+stamps `electron/CHANGELOG.md`, bumps `version` in `electron/package.json`,
+commits "Release vx.y.z" and pushes, which publishes the DMG/Windows/Linux
+installers to this repo's GitHub Releases. The Mac App Store package is built alongside once
 `vars.MAS_ENABLED` is set. When the release is published, the workflow
 redeploys the site. Json Hippo's and Yaml Hippo's pages then offer the new
 installers, because `desktopApp` in `content/hippos.mjs` and `RELEASES_FROM`

@@ -105,7 +105,7 @@ VIEWERS  ?= jsonhippo yamlhippo markhippo
 
 .DEFAULT_GOAL := help
 
-.PHONY: help site test desktop debug desktop-setup desktop-pack dist-mac dist-linux dist-win \
+.PHONY: help site test release desktop debug desktop-setup desktop-pack dist-mac dist-linux dist-win \
         dist-mas mas-dev mas-upload icons sync-mac clean
 
 help:
@@ -121,6 +121,8 @@ help:
 	@echo ""
 	@echo "  Desktop (Electron):"
 	@echo "    test          Unit tests for the shell's routing and policy (node --test)"
+	@echo "    release       VERSION=x.y.z: stamp electron/CHANGELOG.md, bump the version,"
+	@echo "                  commit \"Release vx.y.z\" and push main, which publishes it"
 	@echo "    desktop       Run the shell on website/ in place (no packaging)"
 	@echo "    debug         desktop, with DevTools, the main-process inspector on"
 	@echo "                  INSPECT (9229), and hot reload of viewers and the shell"
@@ -150,6 +152,73 @@ test:
 
 clean:
 	rm -rf "$(BUILD_DIR)"
+
+# ── Releasing View Hippo ─────────────────────────────────────────────────────
+# The version is the switch (release.yml): a push to main whose
+# electron/package.json version has no tag yet publishes it. This is that push,
+# done the way the herd's other `make release` targets do it: checks first,
+# then electron/CHANGELOG.md's Unreleased section becomes the version's
+# (scripts/changelog.sh), the version is bumped, and the two go out together
+# as "Release v<x.y.z>". The workflow tags the commit and publishes; the
+# changelog reaches View Hippo's page on hippoherd.com with the redeploy it
+# starts. YES=1 skips the question. VERSION on the command line is the NEW
+# version, which is why the current one is read from package.json here rather
+# than from $(VERSION).
+MAIN_BRANCH ?= main
+CHANGELOG   := electron/CHANGELOG.md
+
+release:
+	@set -e; \
+	NEW="$(VERSION)"; \
+	if ! printf '%s' "$$NEW" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$'; then \
+		echo "Usage: make release VERSION=x.y.z   (got '$$NEW')"; exit 1; \
+	fi; \
+	CURRENT=$$(cd "$(ELECTRON_DIR)" && node -p "require('./package.json').version"); \
+	if ! node -e 'const [a, b] = process.argv.slice(1).map((v) => v.split(".").map(Number)); \
+		for (let i = 0; i < 3; i++) if (a[i] !== b[i]) process.exit(b[i] > a[i] ? 0 : 1); \
+		process.exit(1);' "$$CURRENT" "$$NEW"; then \
+		echo "$$NEW is not above the current version, $$CURRENT."; exit 1; \
+	fi; \
+	BRANCH=$$(git rev-parse --abbrev-ref HEAD); \
+	if [ "$$BRANCH" != "$(MAIN_BRANCH)" ]; then \
+		echo "Releases are cut from $(MAIN_BRANCH); this is $$BRANCH."; exit 1; \
+	fi; \
+	if [ -n "$$(git status --porcelain --untracked-files=no)" ]; then \
+		echo "Uncommitted changes: commit or stash them first."; git status --short --untracked-files=no; exit 1; \
+	fi; \
+	sh scripts/changelog.sh pending "$(CHANGELOG)"; \
+	echo "Fetching origin…"; \
+	git fetch --quiet --tags origin; \
+	if git rev-parse -q --verify "refs/tags/v$$NEW" >/dev/null; then \
+		echo "Tag v$$NEW already exists."; exit 1; \
+	fi; \
+	if ! git merge-base --is-ancestor "origin/$(MAIN_BRANCH)" HEAD; then \
+		echo "$(MAIN_BRANCH) is behind origin (or has diverged): pull first."; exit 1; \
+	fi; \
+	echo ""; \
+	echo "  View Hippo $$CURRENT → $$NEW"; \
+	echo "  Test, stamp $(CHANGELOG), commit \"Release v$$NEW\" and push $(MAIN_BRANCH)."; \
+	echo "  The push starts the Release workflow: signed installers, a GitHub Release"; \
+	echo "  tagged v$$NEW, and a redeploy of hippoherd.com."; \
+	echo ""; \
+	if [ "$(YES)" != "1" ]; then \
+		printf "Release v$$NEW? [y/N] "; read ans; \
+		case "$$ans" in y|Y|yes|YES) ;; *) echo "Not released."; exit 1 ;; esac; \
+	fi; \
+	$(MAKE) -s test || { echo "Tests failed: nothing was changed."; exit 1; }; \
+	sh scripts/changelog.sh release "$$NEW" "$(CHANGELOG)"; \
+	(cd "$(ELECTRON_DIR)" && npm version "$$NEW" --no-git-tag-version --allow-same-version >/dev/null); \
+	git add "$(CHANGELOG)" electron/package.json electron/package-lock.json; \
+	git commit -q -m "Release v$$NEW"; \
+	echo "Pushing $(MAIN_BRANCH)…"; \
+	if ! git push -q origin "$(MAIN_BRANCH)"; then \
+		echo ""; \
+		echo "The push failed, so nothing was released. The commit is local:"; \
+		echo "  retry:  git push origin $(MAIN_BRANCH)"; \
+		echo "  undo:   git reset --hard HEAD~1"; \
+		exit 1; \
+	fi; \
+	echo "  → v$$NEW is on its way: gh run watch, or the Actions tab"
 
 # Each viewer's own `make site`: its lint and tests, then its dist/ rsynced
 # into website/<id>/ here. The first that fails stops the rest.

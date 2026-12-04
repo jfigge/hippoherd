@@ -1025,6 +1025,95 @@ code {
   color: var(--overlay-0);
 }
 
+/* ── Changelog ("What's changed") ─────────────────────────────────────────── */
+/* One <details> per release, the newest open: native disclosure, no script.
+   Each entry is one line of a changelog, so the list is a plain column of
+   short rows rather than cards. */
+
+.changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 36px;
+}
+
+.changelog-release {
+  background: var(--bg);
+  border: 1px solid var(--surface-0);
+  border-radius: 12px;
+  transition: border-color 0.2s;
+}
+.changelog-release[open],
+.changelog-release:hover {
+  border-color: color-mix(in srgb, var(--brand) 35%, transparent);
+}
+
+.changelog-release summary {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.changelog-release summary::-webkit-details-marker {
+  display: none;
+}
+.changelog-release summary::before {
+  content: "";
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--overlay-0);
+  border-bottom: 2px solid var(--overlay-0);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.changelog-release[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.changelog-version {
+  font-weight: 700;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+.changelog-date {
+  font-size: 0.85rem;
+  color: var(--subtext);
+}
+.changelog-count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--overlay-0);
+}
+
+.changelog-note,
+.changelog-release ul {
+  padding: 0 20px 16px 41px;
+  font-size: 0.9rem;
+  color: var(--subtext);
+  line-height: 1.6;
+}
+.changelog-release ul {
+  list-style: none;
+}
+.changelog-release li {
+  position: relative;
+  padding: 3px 0;
+}
+.changelog-release li::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 0.85em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand) 60%, transparent);
+}
+
 /* ── Prev / next hippo ────────────────────────────────────────────────────── */
 
 .herd-nav {

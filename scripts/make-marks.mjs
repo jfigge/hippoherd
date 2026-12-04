@@ -238,6 +238,19 @@ const HIPPOS = {
     motif: (c) =>
       `<path d="M200 370 L200 306 L256 346 L312 306 L312 370 M294 352 L312 370 L330 352" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`,
   },
+  downhippo: {
+    name: "Down Hippo",
+    // Hue 331 — the midpoint of the 42-degree arc between Maze at 310 and Roll
+    // at 352, the widest left. See the same value, and the same note, in
+    // content/hippos.mjs.
+    color: "#D6297C",
+    eye: "#D6297C",
+    // A crescent moon on the snout: its locks are mostly bedtime locks. Drawn
+    // as a full disc with a second disc in the snout's white taken out of it.
+    motif: (c) =>
+      `<circle cx="256" cy="336" r="34" fill="${c}"/>` +
+      '<circle cx="272" cy="324" r="29" fill="#FFFFFF"/>',
+  },
 };
 
 const HERD = "#2BC4B0";

@@ -33,11 +33,19 @@
 // served straight from a checkout; CI regenerates it before deploying, which
 // is the same argument the sibling deploy workflows make about their docs — a
 // few seconds every push beats a silently stale page.
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync, readFileSync } from "node:fs";
 import { HERD, BY_SLUG, OWNER } from "../content/hippos.mjs";
+import { changelogSource } from "./build-changelogs.mjs";
 
 const OUT = "website";
 const SITE = "https://hippoherd.com";
+
+// Every hippo's release history, as scripts/build-changelogs.mjs read it from
+// the hippo's own repository. Committed, so a build works offline; CI
+// regenerates it first. A hippo missing from it is one with no release yet.
+const CHANGELOGS_FILE = new URL("../content/changelogs.json", import.meta.url);
+const CHANGELOGS = existsSync(CHANGELOGS_FILE) ? JSON.parse(readFileSync(CHANGELOGS_FILE, "utf8")) : {};
 
 // ── Escaping ─────────────────────────────────────────────────────────────────
 //
@@ -520,7 +528,7 @@ ${herdGrid()}
 
 function preview(x) {
   if (!x.domain) return "";
-  return `<section class="section">
+  return `<section class="section section-alt">
   <div class="section-inner">
     <p class="section-tag">Its own site</p>
     <h2 class="section-title">${h(x.name)} has a home of its own</h2>
@@ -529,8 +537,12 @@ function preview(x) {
          something that isn't there is the bug that wording creates. The claim
          about it being live belongs in the caption, which is dropped with it. -->
     <p class="section-body">
-      <strong>${h(x.domain)}</strong> carries the full guide, the complete
-      download list, and every release note.
+      <strong>${h(x.domain)}</strong> ${
+        // A phone app has no download list: its store listing is its release.
+        x.platforms.every((p) => p === "iOS" || p === "Android")
+          ? "carries the whole story: how it works, questions and answers, privacy and support."
+          : "carries the full guide, the complete\n      download list, and every release note."
+      }
     </p>
     <a class="btn btn-primary preview-fallback" href="https://${h(x.domain)}/" rel="noopener noreferrer">
       ${icon("external", 16)}
@@ -739,6 +751,79 @@ function links(x) {
   return `    <div class="link-row">\n${rows.join("\n")}\n    </div>`;
 }
 
+// A changelog line is text, escaped — with one bit of markdown honoured, the
+// `code` span, which the CHANGELOG.md files use for commands and file names.
+const changeLine = (s) => h(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+const longDate = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "";
+};
+
+// "What's changed": the hippo's release history, from content/changelogs.json.
+// Every release from 1.0.0 on, newest first (a hippo short of 1.0.0 shows its
+// newest), one line per change. The newest release is open and the rest are
+// folded, so a long history — Chip Hippo's runs to dozens of releases — is all
+// on the page without burying what comes after it. <details> needs no script.
+function changelog(x) {
+  const log = CHANGELOGS[x.slug];
+  const releases = log?.releases || [];
+  const url = log?.url || changelogSource(x).url;
+  const onDomain = url.startsWith("https://") && !url.startsWith("https://github.com/");
+
+  if (!releases.length) {
+    const watch = x.repoPrivate
+      ? ""
+      : ` The <a href="${repoUrl(repoOf(x))}" rel="noopener noreferrer">repository</a> is where to watch for one.`;
+    return `<section class="section changelog" id="changes">
+  <div class="section-inner">
+    <p class="section-tag">Changelog</p>
+    <h2 class="section-title">What's changed</h2>
+    <p class="section-body">${h(x.name)} has no release yet, so there is nothing to list here.${watch} Each release's changes will appear here, a line apiece, the day it ships.</p>
+  </div>
+</section>`;
+  }
+
+  const stable = releases.some((r) => Number(r.version.split(".")[0]) >= 1);
+  const intro = stable
+    ? `Every release of ${h(x.name)} since 1.0.0, newest first — one line per change.`
+    : `${h(x.name)} has not reached 1.0.0 yet. This is its newest release, one line per change.`;
+
+  const blocks = releases
+    .map((r, i) => {
+      const count = r.lines.length;
+      const date = r.date ? `<time class="changelog-date" datetime="${h(r.date)}">${longDate(r.date)}</time>` : "";
+      const note = r.note ? `\n        <p class="changelog-note">${changeLine(r.note)}</p>` : "";
+      const list = count
+        ? `\n        <ul>\n${r.lines.map((l) => `          <li>${changeLine(l)}</li>`).join("\n")}\n        </ul>`
+        : "";
+      return `      <details class="changelog-release"${i === 0 ? " open" : ""}>
+        <summary>
+          <span class="changelog-version">${h(r.version)}</span>
+          ${date}
+          <span class="changelog-count">${count === 1 ? "1 change" : `${count} changes`}</span>
+        </summary>${note}${list}
+      </details>`;
+    })
+    .join("\n");
+
+  return `<section class="section changelog" id="changes">
+  <div class="section-inner">
+    <p class="section-tag">Changelog</p>
+    <h2 class="section-title">What's changed</h2>
+    <p class="section-body">${intro}</p>
+    <div class="changelog-list">
+${blocks}
+    </div>
+    <p class="dl-note">
+      <a href="${h(url)}" rel="noopener noreferrer">${onDomain ? `The release notes on ${h(new URL(url).host)}` : "The whole changelog on GitHub"}</a>
+    </p>
+  </div>
+</section>`;
+}
+
 function herdNav(x) {
   const i = HERD.findIndex((y) => y.slug === x.slug);
   const prev = HERD[(i - 1 + HERD.length) % HERD.length];
@@ -829,9 +914,11 @@ ${x.features
 
 ${hasDownloads(x) ? downloads(x) : notYet(x)}
 
+${changelog(x)}
+
 ${preview(x)}
 
-<section class="section${x.domain ? " section-alt" : ""}">
+<section class="section${x.domain ? "" : " section-alt"}">
   <div class="section-inner">
     <p class="section-tag">Where to go next</p>
     <h2 class="section-title">${h(x.name)}, everywhere else</h2>
@@ -1009,6 +1096,8 @@ await emit(`${OUT}/index.html`, indexPage());
 // are all still generated from content/hippos.mjs exactly as before. What it
 // does not get is an index.html from hippoPage(), which would otherwise
 // overwrite the real page on every deploy — quietly, and with a stub.
+// (Its changelog and previous/next strip are filled in further down, into
+// slots the page marks for them — see fillSlots.)
 //
 // `page` moves the page and `app` names where the hippo itself runs on this
 // site, and the two must never be the same place: the app's files are copied in
@@ -1021,6 +1110,47 @@ for (const x of HERD) {
   }
   await emit(`${OUT}${pageUrl(x)}index.html`, hippoPage(x));
 }
+// The pages a hippo brings with it (`externalSite`) are not ours to write, but
+// two blocks on them are: its changelog and the previous/next strip, which
+// come from this repository's data and would go stale in a copy. The page
+// marks where they go with a pair of comments for each,
+//
+//     <!-- herd:changelog --> … <!-- /herd:changelog -->
+//     <!-- herd:nav --> … <!-- /herd:nav -->
+//
+// and this fills what is between them, on every build — so the copy the
+// owning repository's `make site` lands here is filled again before every
+// deploy. A page without the comments gets both blocks just above its
+// <footer>, comments and all.
+function fillSlots(html, slots, file) {
+  for (const [name, body] of slots) {
+    const open = `<!-- herd:${name} -->`;
+    const close = `<!-- /herd:${name} -->`;
+    const block = `${open}\n${body}\n${close}`;
+    const start = html.indexOf(open);
+    const end = html.indexOf(close, start);
+    if (start >= 0 && end >= 0) {
+      html = html.slice(0, start) + block + html.slice(end + close.length);
+      continue;
+    }
+    if (start >= 0 || html.includes(close)) throw new Error(`${file}: ${open} without its ${close}, or the other way round`);
+    const at = html.indexOf("<footer");
+    if (at < 0) throw new Error(`${file}: no ${open} and no <footer> to put it above`);
+    html = `${html.slice(0, at)}${block}\n\n${html.slice(at)}`;
+  }
+  return html;
+}
+
+for (const x of HERD.filter((y) => y.externalSite)) {
+  const file = `${OUT}${pageUrl(x)}index.html`;
+  if (!existsSync(file)) {
+    console.warn(`  (no ${file} to fill — run \`make site\` in ${repoOf(x)})`);
+    continue;
+  }
+  const html = await readFile(file, "utf8");
+  await emit(file, fillSlots(html, [["changelog", changelog(x)], ["nav", herdNav(x)]], file));
+}
+
 await emit(`${OUT}/privacy.html`, privacyPage());
 await emit(`${OUT}/404.html`, notFoundPage());
 await emit(`${OUT}/sitemap.xml`, sitemap());

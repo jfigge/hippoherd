@@ -1,6 +1,10 @@
 # View Hippo changelog
 
-One line per commit that changed the app (`git log -- electron`), newest first.
+One line per change to the app, newest first: add it under Unreleased in the
+commit that makes the change. `make release VERSION=x.y.z` turns Unreleased
+into that version's section, and hippoherd.com shows every version from 1.0.0.
+
+## Unreleased
 
 ## 1.1.0 — 2026-12-02
 

@@ -60,6 +60,7 @@ const HERD = [
   "jsonhippo",
   "yamlhippo",
   "markhippo",
+  "downhippo",
 ];
 
 const OWNER = "jfigge";
