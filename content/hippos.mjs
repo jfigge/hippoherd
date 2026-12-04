@@ -98,7 +98,7 @@
 //
 //   experimental: true  The index grid lists it below an "Experimental"
 //                       divider, apart from the hippos that are ready to use.
-//                       Mind, Maze, Scan and Keep Hippo carry it. Flagged hippos must
+//                       Mind, Maze, Scan, Keep and Down Hippo carry it. Flagged hippos must
 //                       come last in HERD, and the generator refuses one that
 //                       does not: the grid, the nav dropdown, the footer and
 //                       previous/next all follow HERD's order, and a divider
@@ -127,7 +127,7 @@
 // desktop, so every three entries make a row: Rest, Chip and Jump on the first,
 // View Hippo, Json Hippo and Yaml Hippo on the second — the app, then the viewers
 // it hosts — Mark Hippo, Roll and Duel on the third, Putt alone on a fourth,
-// then the divider, then Mind, Maze, Scan and Keep.
+// then the divider, then Mind, Maze, Scan, Keep and Down.
 
 export const OWNER = "jfigge";
 export const HERD_COLOR = "#2BC4B0";
@@ -1219,6 +1219,75 @@ export const HERD = [
         icon: "clock",
         title: "Leases & transit",
         body: "A real expiration manager that revokes on schedule, plus a transit engine for encryption-as-a-service against named keys.",
+      },
+    ],
+  },
+
+  {
+    slug: "downhippo",
+    name: "Down Hippo",
+    // Hue 331, found the way Maze's and Scan's were: the midpoint of the widest
+    // arc still free on the wheel, the 42 degrees between Maze at 310 and Roll
+    // at 352. The same value, and the same note, are in make-marks.mjs.
+    color: "#D6297C",
+    tagline: "Lock your phone on a schedule",
+
+    // Down Hippo has a site of its own at downhippo.com (jfigge/downhippo,
+    // src/web), so `domain` drives the hero button, the "Where to go next"
+    // card and the live preview. This page is the herd's introduction to it.
+    domain: "downhippo.com",
+    docs: null,
+    stack: "Swift · SwiftUI",
+    // No licence chosen yet; the app will be free, and open once the repo is.
+    license: "Free",
+    platforms: ["iOS"],
+    status: "development",
+    experimental: true,
+    // jfigge/downhippo is private while the app is built. Delete this line
+    // when it opens, and the links to the source come back on their own.
+    repoPrivate: true,
+    stores: [],
+
+    lead: "Turn your phone into a brick on a schedule. Pick the apps, pick the hours, and hand the spare key to a friend instead of keeping it under your own pillow.",
+
+    blurb:
+      "Down Hippo blocks the apps you choose on a schedule, using Apple's own Screen Time shields, and keeps them blocked with the app closed. Getting out early takes something you can't do alone at 2am: a <strong>keyholder</strong> friend approving it from a text, a tag you left in the kitchen, or simply the schedule running out. <strong>Calls and texts always work</strong>, every lock has an end, and every way out is loud — someone gets told.",
+
+    callout: {
+      title: "Never trapped, never sneaky",
+      body: "Unlocking never depends on Hippo's servers: a lock ends on schedule even with no signal. And nothing is hidden — iOS shows Screen Time access openly, and so does Down Hippo. It is a lock you chose, with the keys in plain sight.",
+    },
+
+    features: [
+      {
+        icon: "clock",
+        title: "Locks on a schedule",
+        body: "Recurring locks such as 10pm to 7am on weeknights, or an on-the-spot \"lock until morning\". They start and end with the app closed, and every lock ends within 24 hours.",
+      },
+      {
+        icon: "lock",
+        title: "Sealed while locked",
+        body: "Once a lock starts, its apps, hours and unlock rules can't be edited until it ends, and the app can't be deleted. Changing your mind is for tomorrow.",
+      },
+      {
+        icon: "key",
+        title: "Keyholders, not passcodes",
+        body: "Friends confirm by tapping a link, and don't need the app. Ask to get out early with a reason; they approve with one tap, or read you a one-time code when your phone is offline.",
+      },
+      {
+        icon: "phone",
+        title: "Calls and texts always work",
+        body: "Phone, Messages and FaceTime are never shielded, whatever you pick. You are locking out the scroll, not the people.",
+      },
+      {
+        icon: "shield",
+        title: "Clock tricks don't work",
+        body: "Winding the phone's clock forward doesn't end a lock early: the app checks against signed time. A <em>strict</em> lock goes further and ignores tags and Key taps until it ends.",
+      },
+      {
+        icon: "heart",
+        title: "A hippo with opinions",
+        body: "Open a blocked app and a sleepy (or sassy) hippo tells you when it reopens. \"The hippo's asleep. You should be too.\"",
       },
     ],
   },

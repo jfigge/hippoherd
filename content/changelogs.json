@@ -672,5 +672,9 @@
         ]
       }
     ]
+  },
+  "downhippo": {
+    "url": "https://github.com/jfigge/downhippo/blob/HEAD/CHANGELOG.md",
+    "releases": []
   }
 }

@@ -537,8 +537,12 @@ function preview(x) {
          something that isn't there is the bug that wording creates. The claim
          about it being live belongs in the caption, which is dropped with it. -->
     <p class="section-body">
-      <strong>${h(x.domain)}</strong> carries the full guide, the complete
-      download list, and every release note.
+      <strong>${h(x.domain)}</strong> ${
+        // A phone app has no download list: its store listing is its release.
+        x.platforms.every((p) => p === "iOS" || p === "Android")
+          ? "carries the whole story: how it works, questions and answers, privacy and support."
+          : "carries the full guide, the complete\n      download list, and every release note."
+      }
     </p>
     <a class="btn btn-primary preview-fallback" href="https://${h(x.domain)}/" rel="noopener noreferrer">
       ${icon("external", 16)}

@@ -12,7 +12,7 @@
        nothing and log a console error on every page load. Clickjacking cover
        needs a real response header, which Pages cannot send — better to not
        claim it than to ship a directive the browser throws away unread. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://resthippo.com https://chiphippo.com https://jumphippo.com https://keephippo.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://resthippo.com https://chiphippo.com https://jumphippo.com https://keephippo.com https://downhippo.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6C5CE7" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -57,6 +57,7 @@
         <a class="nav-dropdown-item" href="/mazehippo/"><img src="/marks/mazehippo.svg" width="16" height="16" alt=""> Maze Hippo</a>
         <a class="nav-dropdown-item" href="/scanhippo/"><img src="/marks/scanhippo.svg" width="16" height="16" alt=""> Scan Hippo</a>
         <a class="nav-dropdown-item" href="/keephippo/"><img src="/marks/keephippo.svg" width="16" height="16" alt=""> Keep Hippo</a>
+        <a class="nav-dropdown-item" href="/downhippo/"><img src="/marks/downhippo.svg" width="16" height="16" alt=""> Down Hippo</a>
       </div>
     </details>
     <a class="nav-link" href="https://github.com/jfigge" rel="noopener noreferrer">GitHub</a>
@@ -442,17 +443,17 @@
       </a>
       <a class="link-card" href="/#herd">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        <span>The rest of the herd<small>13 more hippos</small></span>
+        <span>The rest of the herd<small>14 more hippos</small></span>
       </a>
     </div>
   </div>
 </section>
 
 <div class="herd-nav">
-  <a href="/keephippo/">
+  <a href="/downhippo/">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-    <img src="/marks/keephippo.svg" width="32" height="32" alt="" />
-    <span><small>Previous</small>Keep Hippo</span>
+    <img src="/marks/downhippo.svg" width="32" height="32" alt="" />
+    <span><small>Previous</small>Down Hippo</span>
   </a>
   <a href="/chiphippo/">
     <span style="text-align:right"><small>Next</small>Chip Hippo</span>
@@ -495,6 +496,8 @@
       <a href="/scanhippo/">Scan Hippo</a>
       &nbsp;·&nbsp;
       <a href="/keephippo/">Keep Hippo</a>
+      &nbsp;·&nbsp;
+      <a href="/downhippo/">Down Hippo</a>
     </p>
     <p style="margin-bottom:14px">
       <a href="https://github.com/jfigge" rel="noopener noreferrer">GitHub</a>

@@ -671,6 +671,15 @@
       "publishedAt": null,
       "prerelease": false,
       "assets": []
+    },
+    "downhippo": {
+      "repo": "jfigge/downhippo",
+      "latest": null,
+      "tag": null,
+      "url": "https://github.com/jfigge/downhippo/releases",
+      "publishedAt": null,
+      "prerelease": false,
+      "assets": []
     }
   }
 }

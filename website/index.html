@@ -12,7 +12,7 @@
        nothing and log a console error on every page load. Clickjacking cover
        needs a real response header, which Pages cannot send — better to not
        claim it than to ship a directive the browser throws away unread. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://resthippo.com https://chiphippo.com https://jumphippo.com https://keephippo.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://resthippo.com https://chiphippo.com https://jumphippo.com https://keephippo.com https://downhippo.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2BC4B0" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -57,6 +57,7 @@
         <a class="nav-dropdown-item" href="/mazehippo/"><img src="/marks/mazehippo.svg" width="16" height="16" alt=""> Maze Hippo</a>
         <a class="nav-dropdown-item" href="/scanhippo/"><img src="/marks/scanhippo.svg" width="16" height="16" alt=""> Scan Hippo</a>
         <a class="nav-dropdown-item" href="/keephippo/"><img src="/marks/keephippo.svg" width="16" height="16" alt=""> Keep Hippo</a>
+        <a class="nav-dropdown-item" href="/downhippo/"><img src="/marks/downhippo.svg" width="16" height="16" alt=""> Down Hippo</a>
       </div>
     </details>
     <a class="nav-link" href="https://github.com/jfigge" rel="noopener noreferrer">GitHub</a>
@@ -72,7 +73,7 @@
   <img class="hero-mark" src="/favicon.svg" width="84" height="84" alt="" />
   <div class="hero-badge">
     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-    14 hippos, one herd
+    15 hippos, one herd
   </div>
   <h1>Welcome to the<br><span class="accent">hippo herd</span></h1>
   <p class="hero-desc">
@@ -447,6 +448,27 @@
       </a>
         </div>
       </article>
+
+      <article class="hippo-card" data-hippo="downhippo" style="--brand:#D6297C">
+        <div class="hippo-card-head">
+          <img class="hippo-card-mark" src="/marks/downhippo.svg" width="46" height="46" alt="" />
+          <div>
+            <h3 class="hippo-card-name"><a href="/downhippo/">Down Hippo</a></h3>
+            <p class="hippo-card-tagline">Lock your phone on a schedule</p>
+          </div>
+        </div>
+        <p class="blurb">Turn your phone into a brick on a schedule. Pick the apps, pick the hours, and hand the spare key to a friend instead of keeping it under your own pillow.</p>
+        <div class="hippo-card-meta">
+          <span class="chip chip-brand" data-version-chip>—</span>
+          <span class="chip chip-muted">In development</span>
+          <span class="chip">Swift · SwiftUI</span>
+          <span class="chip">iOS</span>
+        </div>
+        <div class="hippo-card-actions">
+          <a class="btn btn-primary" href="/downhippo/">Learn more</a>
+          
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -526,6 +548,8 @@
       <a href="/scanhippo/">Scan Hippo</a>
       &nbsp;·&nbsp;
       <a href="/keephippo/">Keep Hippo</a>
+      &nbsp;·&nbsp;
+      <a href="/downhippo/">Down Hippo</a>
     </p>
     <p style="margin-bottom:14px">
       <a href="https://github.com/jfigge" rel="noopener noreferrer">GitHub</a>

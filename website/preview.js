@@ -64,6 +64,7 @@
     "keephippo.com",
     "mindhippo.com",
     "rollhippo.com",
+    "downhippo.com",
   ];
 
   var previews = [].slice.call(document.querySelectorAll("[data-preview-src]"));
