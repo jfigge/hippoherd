@@ -48,7 +48,7 @@
     mazehippo: { name: "Maze Hippo", desktop: false }, // iOS / Android
     mindhippo: { name: "Mind Hippo", desktop: true },
     rollhippo: { name: "Roll Hippo", desktop: false }, // iOS / Android
-    downhippo: { name: "Down Hippo", desktop: false }, // iPhone
+    lockhippo: { name: "Lock Hippo", desktop: false }, // iPhone
     // Firmware for one board, and no release to download — `desktop: false`
     // is what stops the card offering a desktop installer for it.
     scanhippo: { name: "Scan Hippo", desktop: false }, // Arduino firmware

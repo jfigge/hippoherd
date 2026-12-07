@@ -673,8 +673,8 @@
       }
     ]
   },
-  "downhippo": {
-    "url": "https://github.com/jfigge/downhippo/blob/HEAD/CHANGELOG.md",
+  "lockhippo": {
+    "url": "https://github.com/jfigge/lockhippo/blob/HEAD/CHANGELOG.md",
     "releases": []
   }
 }

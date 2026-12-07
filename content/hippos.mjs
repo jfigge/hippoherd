@@ -98,7 +98,7 @@
 //
 //   experimental: true  The index grid lists it below an "Experimental"
 //                       divider, apart from the hippos that are ready to use.
-//                       Mind, Maze, Scan, Keep and Down Hippo carry it. Flagged hippos must
+//                       Mind, Maze, Scan, Keep and Lock Hippo carry it. Flagged hippos must
 //                       come last in HERD, and the generator refuses one that
 //                       does not: the grid, the nav dropdown, the footer and
 //                       previous/next all follow HERD's order, and a divider
@@ -1224,15 +1224,15 @@ export const HERD = [
   },
 
   {
-    slug: "downhippo",
-    name: "Down Hippo",
+    slug: "lockhippo",
+    name: "Lock Hippo",
     // Hue 331, found the way Maze's and Scan's were: the midpoint of the widest
     // arc still free on the wheel, the 42 degrees between Maze at 310 and Roll
     // at 352. The same value, and the same note, are in make-marks.mjs.
     color: "#D6297C",
     tagline: "Lock your phone on a schedule",
 
-    // Down Hippo has a site of its own at downhippo.com (jfigge/downhippo,
+    // Lock Hippo has a site of its own at downhippo.com (jfigge/lockhippo,
     // src/web), so `domain` drives the hero button, the "Where to go next"
     // card and the live preview. This page is the herd's introduction to it.
     domain: "downhippo.com",
@@ -1243,7 +1243,7 @@ export const HERD = [
     platforms: ["iOS"],
     status: "development",
     experimental: true,
-    // jfigge/downhippo is private while the app is built. Delete this line
+    // jfigge/lockhippo is private while the app is built. Delete this line
     // when it opens, and the links to the source come back on their own.
     repoPrivate: true,
     stores: [],
@@ -1251,11 +1251,11 @@ export const HERD = [
     lead: "Turn your phone into a brick on a schedule. Pick the apps, pick the hours, and hand the spare key to a friend instead of keeping it under your own pillow.",
 
     blurb:
-      "Down Hippo blocks the apps you choose on a schedule, using Apple's own Screen Time shields, and keeps them blocked with the app closed. Getting out early takes something you can't do alone at 2am: a <strong>keyholder</strong> friend approving it from a text, a tag you left in the kitchen, or simply the schedule running out. <strong>Calls and texts always work</strong>, every lock has an end, and every way out is loud — someone gets told.",
+      "Lock Hippo blocks the apps you choose on a schedule, using Apple's own Screen Time shields, and keeps them blocked with the app closed. Getting out early takes something you can't do alone at 2am: a <strong>keyholder</strong> friend approving it from a text, a tag you left in the kitchen, or simply the schedule running out. <strong>Calls and texts always work</strong>, every lock has an end, and every way out is loud — someone gets told.",
 
     callout: {
       title: "Never trapped, never sneaky",
-      body: "Unlocking never depends on Hippo's servers: a lock ends on schedule even with no signal. And nothing is hidden — iOS shows Screen Time access openly, and so does Down Hippo. It is a lock you chose, with the keys in plain sight.",
+      body: "Unlocking never depends on Hippo's servers: a lock ends on schedule even with no signal. And nothing is hidden — iOS shows Screen Time access openly, and so does Lock Hippo. It is a lock you chose, with the keys in plain sight.",
     },
 
     features: [

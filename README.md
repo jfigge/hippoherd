@@ -19,7 +19,7 @@ get nothing".
 | Duel Hippo | Biplane dogfighter in 3D, alone or up to nine players online — played here, and on the desktop | [hippoherd.com/duelhippo](https://hippoherd.com/duelhippo/) (the game) | [jfigge/duelhippo](https://github.com/jfigge/duelhippo) |
 | Mind Hippo | ML runtime written from scratch in Go | — | [jfigge/mindhippo](https://github.com/jfigge/mindhippo) |
 | Roll Hippo | Shake-to-roll dice tray ([App Store](https://apps.apple.com/us/app/roll-hippo/id6798933169); Android to come) | — | [jfigge/rollhippo](https://github.com/jfigge/rollhippo) |
-| Down Hippo | Locks your iPhone's apps on a schedule, with friends as keyholders (iOS; in development) | [downhippo.com](https://downhippo.com) | private for now |
+| Lock Hippo | Locks your iPhone's apps on a schedule, with friends as keyholders (iOS; in development) | [downhippo.com](https://downhippo.com) | private for now |
 | Json Hippo | JSON viewer with pinpoint errors — runs here, and on the desktop | [hippoherd.com/jsonhippo](https://hippoherd.com/jsonhippo/) (the app) | [jfigge/jsonhippo](https://github.com/jfigge/jsonhippo) |
 
 ## What the site does
